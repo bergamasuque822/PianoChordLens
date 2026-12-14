@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PianoChordLens — 弾いたコードが、すぐわかる。</title>
+<meta name="description" content="MIDIキーボードで弾いたコードをリアルタイムで表示する Windows アプリ。テンション・分数コード・度数表示、常に最前面のミニウィンドウ、配信オーバーレイに対応。ブラウザ版は無料。">
+<meta property="og:title" content="PianoChordLens — 弾いたコードが、すぐわかる。">
+<meta property="og:description" content="MIDIキーボードで弾いたコードをリアルタイムで表示するアプリ。">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Inter:wght@300;400;500&display=swap">
+<style>
+:root{--bg:#fbfbfa;--ink:#141414;--mut:#5f5f5c;--line:#e2e2de;--pan:#f1f0ec;--acc:#cf6a32;--acc2:#b85a26;--dark:#111112;--jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.75 Inter,var(--jp);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Jost,var(--jp);font-weight:300;letter-spacing:-.01em;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:26px;font:500 15px Inter,var(--jp);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .2s,border-color .2s}
+.btn.pri{background:var(--acc);color:#fff}.btn.pri:hover{background:var(--acc2)}
+.btn.sec{border-color:#c9c9c3;color:var(--ink)}.btn.sec:hover{border-color:var(--ink)}
+.btn small{font-weight:300;opacity:.8}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:rgba(251,251,250,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font:300 19px Jost,sans-serif;text-decoration:none;margin-right:auto}
+.logo b{font-weight:500}.logo img{width:28px;height:28px}
+nav a.l{text-decoration:none;font-size:14px;color:var(--mut)}nav a.l:hover{color:var(--ink)}
+@media(max-width:720px){nav a.l{display:none}}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#"><img src="icon.png" alt=""><span>Piano<b>ChordLens</b></span></a>
+  <a class="l" href="#features">機能</a><a class="l" href="#pricing">価格</a><a class="l" href="#install">使い方</a><a class="l" href="#faq">よくある質問</a>
+  <a class="btn pri" style="min-height:38px;padding:0 18px;font-size:14px" href="#download">ダウンロード</a>
+</div></nav>
+
+<style>
+.hero{padding:72px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,58px);line-height:1.15}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p.lead{font-size:18px;color:var(--mut);margin:22px 0 30px;max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.demo{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 60px -30px rgba(0,0,0,.25);overflow:hidden}
+.demo .bar{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);font:300 13px Jost,sans-serif;color:var(--mut)}
+.demo .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.demo .scr{padding:34px 20px 18px;text-align:center}
+#dc{font:200 clamp(64px,8vw,104px)/1 Jost,var(--jp);letter-spacing:-.02em;white-space:nowrap;min-height:1em}
+#dc .q{font-size:.56em}#dc .b{font-size:.4em;color:var(--mut)}
+#dd{font:300 22px Jost,sans-serif;color:var(--acc);letter-spacing:.06em;margin-top:8px;min-height:1.4em}
+#dk{display:block;width:100%;height:auto;margin-top:22px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{padding-top:44px}}
+</style>
+<header class="hero"><div class="wrap">
+  <div>
+    <h1><span style="white-space:nowrap">弾いたコードが、</span><br><span style="white-space:nowrap"><em>すぐ</em>わかる。</span></h1>
+    <p class="lead">PianoChordLens は、MIDI キーボードで弾いた和音を瞬時にコード名で表示するアプリです。テンションや分数コードも正確に判定し、キーを決めれば度数も表示します。</p>
+    <div class="cta">
+      <a class="btn pri" href="#download">Windows 版をダウンロード <small>無料</small></a>
+      <a class="btn sec" href="app/">ブラウザで試す</a>
+    </div>
+    <p class="note">基本機能は無料です。Pro 版は ¥2,000（買い切り）。</p>
+  </div>
+  <div class="demo" aria-label="画面のイメージ">
+    <div class="bar"><i></i><i></i><i></i><span style="margin-left:8px">PianoChordLens</span><span style="margin-left:auto">キー：ハ長調（C）</span></div>
+    <div class="scr">
+      <div id="dc"><span>C</span><span class="q">M7(9)</span></div>
+      <div id="dd">IM7(9)</div>
+      <svg id="dk" viewBox="0 0 560 120" aria-hidden="true"></svg>
+    </div>
+  </div>
+</div></header>
+
+<style>
+section{padding:84px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(30px,3.6vw,40px);line-height:1.2;margin-bottom:12px}
+section .sub{color:var(--mut);margin:0 0 40px;max-width:40em}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px}
+.card h3{font-size:21px;margin-bottom:8px}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.card .k{font:200 34px/1 Jost,sans-serif;color:var(--acc);margin-bottom:14px;display:block}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="features"><div class="wrap">
+  <h2>演奏を止めずに、コードを確認。</h2>
+  <p class="sub">弾くそばから、いちばん自然なコード名を大きく表示します。ほかの解釈も小さく並ぶので、ボイシングの研究や耳コピにも役立ちます。</p>
+  <div class="grid">
+    <div class="card"><span class="k">C7(♭9,♯11)</span><h3>テンションも分数コードも</h3><p>セブンス、テンション、sus、dim、aug、分数コードまで判定。どんな音の組み合わせにも名前を付けます。</p></div>
+    <div class="card"><span class="k">V7 → I</span><h3>キーに合わせた表記</h3><p>キーを入力（Am、ニ長調、Es-Dur など）すると♯/♭を書き分け、度数も表示。弾いた内容から調を自動推定もできます。</p></div>
+    <div class="card"><span class="k">120 ms</span><h3>ちらつかない表示</h3><p>確定までの待ち時間を調整でき、一瞬触れた鍵盤でコードが変わりません。離鍵後も表示し続けるモードもあります。</p></div>
+    <div class="card"><span class="k">▣</span><h3>常に最前面のミニウィンドウ</h3><p>DAW や譜面アプリの上に小さく表示。Ctrl + Shift + M でいつでも開閉できます。</p></div>
+    <div class="card"><span class="k">OBS</span><h3>配信オーバーレイ</h3><p>グリーンバックのウィンドウを OBS で取り込めば、配信画面にコード名を重ねられます。</p></div>
+    <div class="card"><span class="k">CΔ7</span><h3>表記もレイアウトも自由に</h3><p>M7 / maj7 / Δ、m7(♭5) / ø など表記をタイプごとに選択。コード表示と鍵盤の位置・大きさも自由に変えられます。</p></div>
+  </div>
+</div></section>
+
+<style>
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:900px}
+.plan{border:1px solid var(--line);border-radius:16px;padding:30px;background:#fff;display:flex;flex-direction:column}
+.plan.pro{border:2px solid var(--acc)}
+.plan h3{font-size:24px}.plan .p{font:300 40px/1.2 Jost,var(--jp);margin:10px 0 4px}.plan .p small{font-size:15px;color:var(--mut)}
+.plan ul{list-style:none;padding:0;margin:18px 0 26px;flex:1}
+.plan li{padding:7px 0 7px 26px;position:relative;font-size:15px;border-bottom:1px solid var(--pan)}
+.plan li::before{content:"";position:absolute;left:4px;top:15px;width:10px;height:6px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}
+@media(max-width:760px){.plans{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="pricing"><div class="wrap">
+  <h2>価格</h2>
+  <p class="sub">まずは無料版で、お使いの MIDI キーボードで動くか確かめてください。</p>
+  <div class="plans">
+    <div class="plan">
+      <h3>無料版</h3><div class="p">¥0</div>
+      <ul><li>リアルタイムのコード表示と候補表示</li><li>88 鍵の鍵盤表示・クリック入力</li><li>確定までの遅延調整・離鍵後の表示保持</li><li>コード履歴とコピー</li><li>サステインペダル対応</li><li>白 / 黒テーマ、日本語 / English</li></ul>
+      <a class="btn sec" href="#download">ダウンロード</a>
+    </div>
+    <div class="plan pro">
+      <h3>Pro 版</h3><div class="p">¥2,000 <small>税込・買い切り</small></div>
+      <ul><li>無料版のすべての機能</li><li>キー設定・自動推定と度数表示</li><li>テンション・分数コードの表示</li><li>コードタイプごとの表記カスタマイズ・移調表示</li><li>常に最前面のミニウィンドウ</li><li>配信オーバーレイ</li><li>レイアウト編集（コード表示・鍵盤）</li><li>1 つのキーでパソコン 2 台まで</li></ul>
+      <a class="btn pri" href="https://buy.polar.sh/polar_cl_WNNf1ZZNIMVmUZhIRJcVYJIllBrMGsoWun3Sd2HK3YM">Pro を購入する</a>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#download{background:var(--dark);color:#f2f2f0;border-top:0}
+#download .sub{color:#a9a9a4}
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.dlc{border:1px solid #2c2c2e;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:10px}
+.dlc h3{font-size:24px}.dlc p{margin:0;color:#a9a9a4;font-size:14px;flex:1}
+.dlc .btn.sec{border-color:#4a4a4c;color:#f2f2f0}.dlc .btn.sec:hover{border-color:#f2f2f0}
+.dlc .btn[aria-disabled]{opacity:.45;pointer-events:none}
+@media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="download"><div class="wrap">
+  <h2>ダウンロード</h2>
+  <p class="sub">インストールは無料です。Pro 版はアプリ内でライセンスキーを入力すると有効になります。</p>
+  <div class="dl">
+    <div class="dlc"><h3>Windows</h3><p>Windows 10 / 11（64bit）。ARM 版 Windows でも動作します。</p>
+      <a class="btn pri" href="https://github.com/bergamasuque822/PianoChordLens/releases/latest/download/PianoChordLens-Setup.exe">Windows 版をダウンロード</a></div>
+    <div class="dlc"><h3>macOS</h3><p>準備中です。公開までは無料のブラウザ版（Chrome / Edge）をお使いください。</p>
+      <a class="btn sec" aria-disabled="true">近日公開</a></div>
+    <div class="dlc"><h3>ブラウザ版</h3><p>インストール不要の無料版。Chrome / Edge で MIDI キーボードが使えます（Safari 非対応）。</p>
+      <a class="btn sec" href="app/">ブラウザで開く</a></div>
+  </div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.steps h3{font-size:22px;margin-bottom:14px}
+.steps ol{margin:0;padding-left:1.3em}.steps li{margin:0 0 10px}
+.steps code{background:var(--pan);border-radius:4px;padding:1px 6px;font-size:14px}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="install"><div class="wrap">
+  <h2>使い方</h2>
+  <p class="sub">インストールから Pro の有効化まで、数分で終わります。</p>
+  <div class="steps">
+    <div><h3>インストール（Windows）</h3><ol>
+      <li>ダウンロードした <code>PianoChordLens-Setup.exe</code> を開きます。</li>
+      <li>「Windows によって PC が保護されました」と表示されたら、「詳細情報」→「実行」を押します。</li>
+      <li>画面に従ってインストールし、デスクトップのアイコンから起動します。</li>
+      <li>MIDI キーボードをつなぐと自動で認識します。</li>
+    </ol></div>
+    <div><h3>Pro の有効化</h3><ol>
+      <li>「Pro を購入する」から購入します（¥2,000）。</li>
+      <li>購入後に表示される Polar のマイページ、または購入確認メールから、<code>PCL-</code> で始まるライセンスキーをコピーします。</li>
+      <li>アプリの「設定 → 基本 → ライセンス」に貼り付けて「有効化」を押します。</li>
+      <li>パソコンを買い替えるときは、古いパソコンで「このPCで解除」を押してください。</li>
+    </ol></div>
+  </div>
+</div></section>
+
+<style>
+details.q{border-bottom:1px solid var(--line);padding:18px 0;max-width:820px}
+details.q summary{cursor:pointer;font:400 17px Inter,var(--jp);list-style:none;display:flex;gap:12px}
+details.q summary::after{content:"+";margin-left:auto;color:var(--acc);font-size:22px;line-height:1}
+details.q[open] summary::after{content:"−"}
+details.q p{margin:12px 0 0;color:var(--mut)}
+</style>
+<section id="faq"><div class="wrap">
+  <h2>よくある質問</h2>
+  <details class="q"><summary>どの MIDI キーボードで使えますか？</summary><p>USB や Bluetooth でパソコンに MIDI 機器として認識されるキーボード、電子ピアノ、シンセサイザーなら使えます。購入前に無料版で動作を確かめてください。</p></details>
+  <details class="q"><summary>インストール時に「PC が保護されました」と出ます。</summary><p>新しく公開されたアプリに表示される Windows の確認画面です。「詳細情報」→「実行」でインストールできます。</p></details>
+  <details class="q"><summary>ライセンスキーは何台で使えますか？</summary><p>1 つのキーでパソコン 2 台まで有効化できます。買い替えのときは、古いパソコンで「このPCで解除」を押すか、Polar のマイページから解除してください。</p></details>
+  <details class="q"><summary>ネットにつながっていなくても使えますか？</summary><p>はい。有効化のときだけインターネット接続が必要です。その後は、最後の確認から 30 日間オフラインでも Pro を使えます。</p></details>
+  <details class="q"><summary>Mac 版はありますか？</summary><p>現在準備中です。それまではブラウザ版（Chrome / Edge）をお使いください。</p></details>
+  <details class="q"><summary>うまく動かない・返金したい</summary><p>お手数ですが <a href="mailto:otakimaybe@gmail.com">otakimaybe@gmail.com</a> までご連絡ください。状況を確認して対応します。</p></details>
+</div></section>
+
+<style>
+#about .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+#about dl{margin:0;display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px 18px;font-size:15px}
+#about dt{color:var(--mut)}#about dd{margin:0}
+#about p{color:var(--mut);font-size:15px;margin:0 0 12px}
+@media(max-width:860px){#about .cols{grid-template-columns:minmax(0,1fr)}}
+footer{padding:30px 0 40px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+</style>
+<section id="about"><div class="wrap">
+  <div class="cols">
+    <div><h2 style="font-size:28px;margin-bottom:22px">販売者情報</h2>
+      <dl>
+        <dt>販売者</dt><dd>坂本真人（PianoChordLens）</dd>
+        <dt>お問い合わせ</dt><dd><a href="mailto:otakimaybe@gmail.com">otakimaybe@gmail.com</a></dd>
+        <dt>販売価格</dt><dd>¥2,000（税込・買い切り）</dd>
+        <dt>決済</dt><dd>Polar（Polar Software, Inc.）が販売代理人（Merchant of Record）として決済・税務を行います</dd>
+        <dt>引き渡し</dt><dd>決済完了後すぐにライセンスキーを発行します</dd>
+        <dt>動作環境</dt><dd>Windows 10 / 11（64bit）、MIDI 機器</dd>
+      </dl></div>
+    <div><h2 style="font-size:28px;margin-bottom:22px">プライバシー</h2>
+      <p>PianoChordLens は、弾いた音（MIDI データ）を外部に送信しません。コードの判定はすべてお使いのパソコン内で行います。</p>
+      <p>ライセンスの有効化・確認のときだけ、ライセンスキーとパソコンの名前を決済サービスの Polar に送信します。購入時のお名前・メールアドレス・お支払い情報は Polar が管理し、当方が受け取るのは注文の確認とサポートに必要な情報（お名前・メールアドレスなど）のみです。</p>
+      <p>アップデートの確認のため、起動時に GitHub へ最新版の有無を問い合わせます。</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">© 2026 PianoChordLens（坂本真人）</div></footer>
+
+<script>
+{
+const svg=document.getElementById('dk'),dc=document.getElementById('dc'),dd=document.getElementById('dd');
+const LO=48,HI=72,isB=n=>[1,3,6,8,10].includes(n%12);
+const whites=[];for(let n=LO;n<=HI;n++)if(!isB(n))whites.push(n);
+const W=560/whites.length,keys={};let h='';
+whites.forEach((n,i)=>{h+=`<rect data-n="${n}" x="${i*W+.5}" y="0" width="${W-1}" height="120" rx="3" fill="#fff" stroke="#d4d4cf"/>`});
+let wi=0;for(let n=LO;n<=HI;n++){if(isB(n))h+=`<rect data-n="${n}" x="${wi*W-W*.3}" y="0" width="${W*.6}" height="72" rx="2" fill="#2a2a2d"/>`;else wi++}
+svg.innerHTML=h;svg.querySelectorAll('rect').forEach(r=>keys[r.dataset.n]=r);
+const prog=[
+  [[48,52,55,59,62],'C','M7(9)','','IM7(9)'],
+  [[45,52,55,57,60],'A','m7','','VIm7'],
+  [[50,53,57,60,64],'D','m7(9)','','IIm7(9)'],
+  [[43,53,57,59,64],'G','7(9,13)','','V7(9,13)'],
+  [[52,55,60,64,67],'C','','/E','I/E'],
+  [[53,57,60,64,67],'F','M7(9)','','IVM7(9)']
+];
+let i=0,lit=[];
+function step(){
+  for(const n of lit){const r=keys[n];if(r)r.setAttribute('fill',isB(n)?'#2a2a2d':'#fff')}
+  const[ns,r,q,b,d]=prog[i];lit=ns;
+  for(const n of ns){const k=keys[n];if(k)k.setAttribute('fill','#cf6a32')}
+  dc.innerHTML=`<span>${r}</span><span class="q">${q}</span><span class="b">${b}</span>`;dd.textContent=d;
+  i=(i+1)%prog.length;
+}
+step();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(step,1800);
+}
+</script>
+</body>
+</html>
