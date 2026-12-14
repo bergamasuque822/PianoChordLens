@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Inter:wght@300;400&display=swap">
 <style id="base">
 body{--bg:#fbfbfa;--ink:#141414;--mut:#6a6a67;--line:#e2e2de;--bd:#c4c4be;--pan:#efefec;--acc:#cf6a32;--kw:#fff;--kwh:#fff;--kb:#2a2a2d;--klab:#b0b0ab;--kws:inset -1px 0 0 #d4d4cf,inset 0 -1px 0 #d4d4cf;--bad:#c0392b;--jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}
-body[data-ui=dark]{--bg:#0c0c0c;--ink:#ededed;--mut:#8a8a8a;--line:#252525;--bd:#3d3d3d;--pan:#171717;--acc:#e8935f;--kw:#3a3a3f;--kwh:#434348;--kb:#1c1c1f;--klab:#85858b;--kws:inset -2px 0 0 var(--bg);--bad:#e57368}
+body[data-ui=dark]{--bg:#0c0c0c;--ink:#ededed;--mut:#8a8a8a;--line:#252525;--bd:#3d3d3d;--pan:#171717;--acc:#e8935f;--kw:#c9cacf;--kwh:#dcdde1;--kb:#141416;--klab:#7a7b80;--kws:inset -2px 0 0 var(--bg);--bad:#e57368}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -31,7 +31,7 @@ body.mini #md{font:300 min(7vw,13vh) Jost,sans-serif;color:var(--acc);letter-spa
 #app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 #app>header{order:0}#stage{order:2;flex:1;min-height:0}#kbw{order:3}
 body.kbtop #kbw{order:1}body.kbhide #kbw{display:none}
-body.kbfree #kbw{position:fixed;left:var(--kx);top:var(--ky);width:var(--kw);padding:0;z-index:3;overflow:visible}
+body.kbfree #kbw{position:fixed;left:var(--kx);top:var(--ky);width:var(--kbwid);padding:0;z-index:3;overflow:visible}
 body.kbfree #kb,body.kbfree #kbbar{min-width:0}
 </style>
 </head>
@@ -112,9 +112,8 @@ body.edit header{visibility:hidden}
 #staff svg{height:calc(118px * var(--cs,1));width:auto;stroke:currentColor;fill:currentColor;overflow:visible}
 #staff svg.g{height:calc(196px * var(--cs,1))}
 #staff .sl{stroke:var(--mut);opacity:.75}
-#staff .nh ellipse{fill:none;stroke:var(--acc);stroke-width:1.8}
+#staff .nh ellipse{fill:none;stroke:currentColor;stroke-width:1.8}
 body.ovm #staff{color:var(--ovfg)}
-body.ovm #staff .nh ellipse{stroke:var(--ovfg)}
 #cands{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;min-height:30px;max-width:80vw;font:300 calc(20px * var(--cs,1)) Jost,var(--jp);color:var(--mut)}
 #histw{display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding:12px 0 14px}
 #histw .lb{font-size:11px;letter-spacing:.12em;color:var(--mut);flex:none}
@@ -886,7 +885,7 @@ const area=$('#area'),mid=$('#mid'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function applyLayout(){
   const L=E().lay,b=document.body.style;
   b.setProperty('--lx',L.x+'%');b.setProperty('--ly',L.y+'%');b.setProperty('--cs',L.size/100);b.setProperty('--kh',L.kbH/100);
-  b.setProperty('--kx',(L.kx??2)+'vw');b.setProperty('--ky',(L.ky??68)+'vh');b.setProperty('--kw',(L.kw??96)+'vw');
+  b.setProperty('--kx',(L.kx??2)+'vw');b.setProperty('--ky',(L.ky??68)+'vh');b.setProperty('--kbwid',(L.kw??96)+'vw');
   document.body.classList.toggle('kbtop',L.kbPos==='top');document.body.classList.toggle('kbhide',L.kbPos==='hidden');document.body.classList.toggle('kbfree',L.kbPos==='free');
 }
 let drag=null;
