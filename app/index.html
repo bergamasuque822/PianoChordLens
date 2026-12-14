@@ -91,7 +91,9 @@ body.focus #exitF{display:grid}
 <style>
 #stage{display:grid;grid-template-rows:1fr auto;padding:0 28px;overflow:hidden}
 #area{position:relative;min-height:0}
-#mid{position:absolute;left:var(--lx,50%);top:var(--ly,46%);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:calc(12px * var(--cs,1));text-align:center;width:max-content;max-width:none}
+#mid{position:absolute;left:var(--lx,50%);top:var(--ly,46%);transform:translate(-50%,-50%);display:flex;flex-direction:row;align-items:center;gap:calc(56px * var(--cs,1));text-align:center;width:max-content;max-width:none}
+#cblk{display:flex;flex-direction:column;align-items:center;gap:calc(12px * var(--cs,1))}
+body:not(.edit) #mid>#stw:has(#staff:empty){display:none}
 #rz{display:none;position:absolute;right:-26px;bottom:-26px;width:18px;height:18px;border-radius:50%;background:var(--acc);cursor:nwse-resize;touch-action:none}
 #mid{z-index:4;pointer-events:none}body.edit #mid{pointer-events:auto}
 body.edit #mid{outline:1px dashed var(--acc);outline-offset:16px;cursor:move;touch-action:none;user-select:none}
@@ -115,11 +117,11 @@ body.stfree #staff{--cs:var(--ss,1);margin-top:0}
 body.edit #stw{pointer-events:auto;outline:1px dashed var(--acc);outline-offset:10px;cursor:move;touch-action:none;user-select:none}
 body.edit #stw:has(#staff:empty){outline:none}
 body.edit #stw:not(:has(#staff:empty)) #srz{display:block}
-#staff{line-height:0;color:var(--ink);margin-top:calc(4px * var(--cs,1))}
-#staff svg{height:calc(118px * var(--cs,1));width:auto;stroke:currentColor;fill:currentColor;overflow:visible}
-#staff svg.g{height:calc(196px * var(--cs,1))}
-#staff .sl{stroke:var(--mut);opacity:.75}
-#staff .nh ellipse{fill:none;stroke:currentColor;stroke-width:1.8}
+#staff{line-height:0;color:var(--ink)}
+#staff svg{height:calc(200px * var(--cs,1));width:auto;stroke:currentColor;fill:currentColor;overflow:visible}
+#staff svg.g{height:calc(270px * var(--cs,1))}
+#staff .sl{stroke:currentColor;opacity:.85}
+#staff .gl{stroke:none;fill:currentColor}
 body.ovm #staff{color:var(--ovfg)}
 #cands{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;min-height:30px;max-width:80vw;font:300 calc(20px * var(--cs,1)) Jost,var(--jp);color:var(--mut)}
 #histw{display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding:12px 0 14px}
@@ -133,11 +135,13 @@ body.ovm #staff{color:var(--ovfg)}
 </style>
 <main id="stage">
   <div id="area"><div id="mid">
+    <div id="cblk">
     <div id="chord" class="hint"></div>
     <div id="deg"></div>
     <div id="notes"></div>
     <div id="bar"><i></i></div>
     <div id="cands"></div>
+    </div>
     <div id="stw"><div id="staff"></div><span id="srz"></span></div>
     <span id="rz"></span>
   </div></div>
@@ -354,14 +358,14 @@ const TX={
   transpose:'移調表示',transNote:'移調楽器の記譜音でコード名を表示します。',concert:'なし（実音）',semi:'半音',
   hStream:'ミニウィンドウ・配信',miniL:'常に最前面のミニウィンドウ',miniOpen:'ミニウィンドウを開く',miniNote:'Chrome / Edge では他のアプリより手前に常に表示されます。',mini:'ミニウィンドウ',miniFail:'ミニウィンドウを開けませんでした。ダウンロード版をChrome/Edgeで開いてください。',
   ovL:'配信オーバーレイ',ovBg:'背景',ovFg:'文字色',ovSize:'サイズ',ovKb:'鍵盤を表示',ovHere:'この画面で開始',ovWin:'別ウィンドウで開く',ovNote:'OBSでは「ウィンドウキャプチャ」＋「クロマキー」でグリーンバックを抜いてください。終了はEscキーかダブルクリック。',green:'グリーン',blue:'ブルー',black:'黒',transparent:'透明',white:'白',accent:'オレンジ',ovExit:'Escキーで終了',winFail:'別ウィンドウを開けませんでした',
-  hDevice:'機器',staffL:'五線譜',staffNote:'弾いている和音を五線譜で表示します。キーを設定すると調号も表示します。',sOff:'オフ',sTreble:'ト音記号',sBass:'ヘ音記号',sGrand:'大譜表',proPill:'Pro',holdLast:'鍵盤を離してもコードを表示し続ける',holdNote:'オンにすると、次のコードを弾くまで直前のコードを表示したままにします。',free:'自由配置',license:'ライセンス',activate:'有効化',buy:'購入ページ',deactivate:'このPCで解除',licPro:'Pro（有効）',licFree:'無料版',licBad:'ライセンスキーを確認してください',licNet:'ネットに接続できません。接続を確認してください',licLimit:'有効化できる台数の上限に達しています',licOk:'Proを有効化しました。ありがとうございます！',licKeyPh:'ライセンスキー',soon:'Pro 機能はデスクトップ版（Windows / Mac）で購入・利用できます',soonD:'Pro版の販売ページは準備中です',miniNoteD:'他のアプリより手前に常に表示されます。ショートカット: Ctrl + Shift + M',showHist:'履歴を表示',tBasic:'基本',tNotation:'表記',tLayout:'レイアウト',tStream:'配信',hLayout:'レイアウト',layL:'表示位置とサイズ',editLay:'レイアウトを編集',kbPos:'鍵盤の位置',bottom:'下',top:'上',hidden:'非表示',kbH:'鍵盤の高さ',cSize:'コード表示の大きさ',stPos:'五線譜の位置',stUnder:'コードの下',sSize:'五線譜の大きさ',layReset:'初期レイアウトに戻す',layNote:'編集中はコード表示・五線譜・鍵盤をドラッグで好きな位置へ移動、右下の丸をドラッグで拡大・縮小できます。配信オーバーレイにも反映されます。',editHint:'コード・五線譜・鍵盤をドラッグで移動・右下の丸で拡大縮小',reset:'リセット',done:'完了',input:'MIDI入力',all:'すべての入力',clearClick:'クリック入力をクリア',history:'履歴',copy:'Copy',copied:'Copied',clear:'Clear',noDev:'MIDI機器なし',unsup:'MIDI非対応のブラウザです（Chrome / Edge推奨）',denied:'MIDIが許可されていません（アドレスバー左のアイコン → MIDI デバイス → 許可 → 再読み込み）',hint:'MIDIキーボードを弾くか、下の鍵盤をクリックしてください',pro:'Pro',free:'無料版',focus:'集中モード',proOnly:'Pro 版の機能です（デスクトップ版）'},
+  hDevice:'機器',staffL:'五線譜',staffNote:'弾いている和音を五線譜で表示します。キーを設定すると調号も表示します。',sOff:'オフ',sTreble:'ト音記号',sBass:'ヘ音記号',sGrand:'大譜表',proPill:'Pro',holdLast:'鍵盤を離してもコードを表示し続ける',holdNote:'オンにすると、次のコードを弾くまで直前のコードを表示したままにします。',free:'自由配置',license:'ライセンス',activate:'有効化',buy:'購入ページ',deactivate:'このPCで解除',licPro:'Pro（有効）',licFree:'無料版',licBad:'ライセンスキーを確認してください',licNet:'ネットに接続できません。接続を確認してください',licLimit:'有効化できる台数の上限に達しています',licOk:'Proを有効化しました。ありがとうございます！',licKeyPh:'ライセンスキー',soon:'Pro 機能はデスクトップ版（Windows / Mac）で購入・利用できます',soonD:'Pro版の販売ページは準備中です',miniNoteD:'他のアプリより手前に常に表示されます。ショートカット: Ctrl + Shift + M',showHist:'履歴を表示',tBasic:'基本',tNotation:'表記',tLayout:'レイアウト',tStream:'配信',hLayout:'レイアウト',layL:'表示位置とサイズ',editLay:'レイアウトを編集',kbPos:'鍵盤の位置',bottom:'下',top:'上',hidden:'非表示',kbH:'鍵盤の高さ',cSize:'コード表示の大きさ',stPos:'五線譜の位置',stUnder:'コードの右',sSize:'五線譜の大きさ',layReset:'初期レイアウトに戻す',layNote:'編集中はコード表示・五線譜・鍵盤をドラッグで好きな位置へ移動、右下の丸をドラッグで拡大・縮小できます。配信オーバーレイにも反映されます。',editHint:'コード・五線譜・鍵盤をドラッグで移動・右下の丸で拡大縮小',reset:'リセット',done:'完了',input:'MIDI入力',all:'すべての入力',clearClick:'クリック入力をクリア',history:'履歴',copy:'Copy',copied:'Copied',clear:'Clear',noDev:'MIDI機器なし',unsup:'MIDI非対応のブラウザです（Chrome / Edge推奨）',denied:'MIDIが許可されていません（アドレスバー左のアイコン → MIDI デバイス → 許可 → 再読み込み）',hint:'MIDIキーボードを弾くか、下の鍵盤をクリックしてください',pro:'Pro',free:'無料版',focus:'集中モード',proOnly:'Pro 版の機能です（デスクトップ版）'},
  en:{key:'Key',keyPh:'Am, E♭ major, Es-Dur, auto',bad:'Not recognized',autoL:'Auto',est:'Listening…',settings:'Settings',edition:'Edition',editionNote:'This browser version is the free edition. Key settings, notation options, layout editing, the mini window and the streaming overlay come with Pro in the desktop app (¥2,000, one-time).',upgrade:'About Pro (¥2,000, one-time)',lang:'Language',theme:'Theme',light:'Light',dark:'Dark',system:'System',
   hDetect:'Detection',delay:'Stability delay',delayNote:'Waits until the keys settle, so brushing a key does not flip the chord.',cands:'Candidates',slash:'Slash chords',tens:'Tensions',degree:'Roman numerals',sustain:'Sustain pedal',susNote:'While the pedal is down, released keys still count toward the chord.',
   hNotation:'Notation',preset:'Preset',ntDetail:'Per chord type',ntMaj7:'Major 7th',ntMin:'Minor',ntHdim:'Half-diminished',ntDim:'Diminished',ntAug:'Augmented',ntSus:'Suspended',ntExt:'Tensions',ntAcc:'Accidentals',ntSix9:'6th + 9th',ntAdd:'Added notes',ntOmit:'Omitted 3rd',custom:'Custom',
   transpose:'Transpose',transNote:'Shows chord names at written pitch for transposing instruments.',concert:'None (concert)',semi:'semitones',
   hStream:'Mini window & streaming',miniL:'Always-on-top mini window',miniOpen:'Open mini window',miniNote:'In Chrome / Edge it stays above all other apps.',mini:'Mini window',miniFail:'Could not open the mini window. Open the downloaded file in Chrome / Edge.',
   ovL:'Streaming overlay',ovBg:'Background',ovFg:'Text color',ovSize:'Size',ovKb:'Show keyboard',ovHere:'Start here',ovWin:'Open in new window',ovNote:'In OBS, use Window Capture plus a Chroma Key filter to remove the green. Press Esc or double-click to exit.',green:'Green',blue:'Blue',black:'Black',transparent:'Transparent',white:'White',accent:'Orange',ovExit:'Press Esc to exit',winFail:'Could not open a new window',
-  hDevice:'Device',staffL:'Staff notation',staffNote:'Shows the chord you play on a staff. With a key set, the key signature is shown too.',sOff:'Off',sTreble:'Treble',sBass:'Bass',sGrand:'Grand staff',proPill:'Pro',holdLast:'Keep showing the chord after release',holdNote:'When on, the last chord stays until you play the next one.',free:'Free',license:'License',activate:'Activate',buy:'Buy',deactivate:'Deactivate on this computer',licPro:'Pro (active)',licFree:'Free',licBad:'Please check your license key',licNet:'Cannot reach the server. Check your connection',licLimit:'This key has reached its activation limit',licOk:'Pro activated. Thank you!',licKeyPh:'License key',soon:'Pro features are available in the desktop app (Windows / Mac)',soonD:'The Pro store page is coming soon',miniNoteD:'Stays above all other apps. Shortcut: Ctrl + Shift + M',showHist:'Show history',tBasic:'General',tNotation:'Notation',tLayout:'Layout',tStream:'Streaming',hLayout:'Layout',layL:'Position & size',editLay:'Edit layout',kbPos:'Keyboard position',bottom:'Bottom',top:'Top',hidden:'Hidden',kbH:'Keyboard height',cSize:'Chord size',stPos:'Staff position',stUnder:'Below chord',sSize:'Staff size',layReset:'Reset layout',layNote:'While editing, drag the chord display, staff or keyboard anywhere and drag the dot at its corner to resize. The streaming overlay uses the same layout.',editHint:'Drag the chord, staff or keyboard to move, corner dot to resize',reset:'Reset',done:'Done',input:'MIDI input',all:'All inputs',clearClick:'Clear clicked notes',history:'History',copy:'Copy',copied:'Copied',clear:'Clear',noDev:'No MIDI device',unsup:'Web MIDI not supported (use Chrome / Edge)',denied:'MIDI is blocked (allow MIDI devices from the icon left of the address bar, then reload)',hint:'Play your MIDI keyboard or click the keys below',pro:'Pro',free:'Free',focus:'Focus mode',proOnly:'This is a Pro feature'}
+  hDevice:'Device',staffL:'Staff notation',staffNote:'Shows the chord you play on a staff. With a key set, the key signature is shown too.',sOff:'Off',sTreble:'Treble',sBass:'Bass',sGrand:'Grand staff',proPill:'Pro',holdLast:'Keep showing the chord after release',holdNote:'When on, the last chord stays until you play the next one.',free:'Free',license:'License',activate:'Activate',buy:'Buy',deactivate:'Deactivate on this computer',licPro:'Pro (active)',licFree:'Free',licBad:'Please check your license key',licNet:'Cannot reach the server. Check your connection',licLimit:'This key has reached its activation limit',licOk:'Pro activated. Thank you!',licKeyPh:'License key',soon:'Pro features are available in the desktop app (Windows / Mac)',soonD:'The Pro store page is coming soon',miniNoteD:'Stays above all other apps. Shortcut: Ctrl + Shift + M',showHist:'Show history',tBasic:'General',tNotation:'Notation',tLayout:'Layout',tStream:'Streaming',hLayout:'Layout',layL:'Position & size',editLay:'Edit layout',kbPos:'Keyboard position',bottom:'Bottom',top:'Top',hidden:'Hidden',kbH:'Keyboard height',cSize:'Chord size',stPos:'Staff position',stUnder:'Beside chord',sSize:'Staff size',layReset:'Reset layout',layNote:'While editing, drag the chord display, staff or keyboard anywhere and drag the dot at its corner to resize. The streaming overlay uses the same layout.',editHint:'Drag the chord, staff or keyboard to move, corner dot to resize',reset:'Reset',done:'Done',input:'MIDI input',all:'All inputs',clearClick:'Clear clicked notes',history:'History',copy:'Copy',copied:'Copied',clear:'Clear',noDev:'No MIDI device',unsup:'Web MIDI not supported (use Chrome / Edge)',denied:'MIDI is blocked (allow MIDI devices from the icon left of the address bar, then reload)',hint:'Play your MIDI keyboard or click the keys below',pro:'Pro',free:'Free',focus:'Focus mode',proOnly:'This is a Pro feature'}
 };
 const t=k=>TX[S.lang][k]??k;
 const toastEl=$('#toast');let toastT;
@@ -634,12 +638,14 @@ const queuePaint=()=>{if(!paintQ){paintQ=true;requestAnimationFrame(paintKeys)}}
 
 /* ---------- staff notation (Pro) ---------- */
 /* PianoChordLens staff renderer: draws the held notes on treble / bass / grand staff as SVG.
-   Pure function; no fonts needed (clefs, accidentals and note heads are vector paths). */
+   Pure function. Clefs, accidentals, note heads and the brace are outlines from the Bravura font
+   (Steinberg Media Technologies, SIL Open Font License 1.1), scaled so 1 staff space = 10px. */
+const GL={"gClef":"M376 415C374 427 376 428 382 434C398 449 419 470 438 491C522 583 572 702 572 815C572 902 548 988 507 1048C492 1070 466 1098 455 1098C441 1098 410 1072 390 1050C316 968 292 843 292 739C292 681 299 616 306 575C308 563 309 561 297 551C233 498 164 437 112 373C43 287 0 194 0 87C0 -87 119 -252 364 -252C387 -252 413 -250 433 -246C444 -244 446 -243 448 -255C460 -322 475 -409 475 -456C475 -604 375 -622 316 -622C262 -622 236 -606 236 -593C236 -586 245 -583 268 -576C299 -567 335 -540 335 -482C335 -427 300 -380 239 -380C172 -380 132 -433 132 -495C132 -560 171 -658 322 -658C389 -658 519 -628 519 -458C519 -401 501 -306 490 -244C488 -232 489 -233 503 -227C604 -187 671 -102 671 11C671 139 577 252 430 252C404 252 404 252 401 270ZM470 943C503 943 530 916 530 861C530 792 497 728 419 650C403 634 379 611 356 591C349 585 345 586 343 599C339 625 337 659 337 691C337 847 409 943 470 943ZM361 262C364 243 364 244 346 238C258 208 201 129 201 44C201 -46 248 -110 316 -133C324 -136 336 -139 343 -139C351 -139 355 -134 355 -128C355 -121 347 -118 340 -115C298 -97 268 -54 268 -8C268 49 307 92 368 109C384 113 386 112 388 101L438 -197C440 -208 439 -208 424 -211C408 -214 388 -216 368 -216C193 -216 80 -119 80 20C80 79 90 158 173 252C233 319 279 356 326 394C336 402 338 401 340 390ZM430 103C428 115 429 118 441 117C522 110 589 42 589 -46C589 -109 551 -160 495 -188C483 -194 481 -194 479 -182Z","fClef":"M252 262C78 262 0 135 0 39C0 -41 42 -110 123 -110C186 -110 229 -66 229 -4C229 60 182 100 133 100C106 100 96 93 83 93C70 93 67 101 67 111C67 151 127 224 229 224C335 224 381 120 381 -37C381 -140 359 -260 297 -356C237 -449 134 -534 10 -605C1 -610 -5 -615 -5 -623C-5 -629 -1 -635 8 -635C13 -635 19 -633 25 -630C158 -565 286 -489 392 -375C479 -281 531 -159 531 -28C531 146 425 262 252 262ZM629 180C598 180 574 156 574 125C574 94 598 70 629 70C660 70 684 94 684 125C684 156 660 180 629 180ZM630 -71C599 -71 576 -94 576 -125C576 -156 599 -179 630 -179C661 -179 684 -156 684 -125C684 -94 661 -71 630 -71Z","whole":"M216 125C83 125 0 70 0 2C0 -65 57 -125 206 -125C370 -125 422 -68 422 2C422 73 309 125 216 125ZM111 63C122 98 159 103 190 103C259 103 314 29 314 -31C314 -38 313 -44 312 -50C307 -75 293 -92 268 -98C258 -101 247 -102 237 -102C228 -102 220 -101 211 -98C194 -93 178 -84 164 -72C156 -65 149 -58 143 -50C123 -27 108 7 108 39C108 47 109 55 111 63Z","sharp":"M237 118C244 121 249 129 249 135V206C249 211 246 214 242 214C240 214 239 214 237 213C237 213 217 205 212 204C205 204 198 209 198 217V339C198 345 192 350 184 350C174 350 168 345 168 339V209C167 199 164 186 155 180C143 173 109 159 92 155C83 155 80 167 80 175V295C80 301 73 306 66 306C56 306 50 301 50 295V160C50 146 44 136 38 133C32 130 12 122 12 122C5 120 0 112 0 106V35C0 29 3 26 8 26C9 26 11 27 12 27C12 27 27 33 34 37C35 37 36 38 37 38C44 38 50 28 50 20V-79C50 -90 45 -99 39 -102C33 -104 12 -113 12 -113C5 -115 0 -123 0 -129V-200C0 -206 3 -209 8 -209C9 -209 11 -208 12 -208C12 -208 26 -202 35 -199C36 -198 37 -198 38 -198C45 -198 50 -209 50 -214V-337C50 -343 56 -348 63 -348C73 -348 80 -343 80 -337V-198C80 -185 85 -178 90 -176L151 -151C152 -151 154 -150 155 -150C163 -150 168 -162 168 -168V-293C168 -299 174 -304 181 -304C192 -304 198 -299 198 -293V-151C198 -143 202 -131 209 -128C216 -125 237 -117 237 -117C244 -114 249 -106 249 -100V-29C249 -24 246 -21 242 -21C240 -21 239 -21 237 -22L211 -32C205 -32 198 -26 198 -14V79C198 86 203 105 211 108ZM168 -45C162 -65 115 -85 92 -85C86 -85 81 -83 80 -80C78 -76 77 -54 77 -30C77 1 78 36 80 44C82 61 128 82 153 82C160 82 166 80 168 76C170 71 172 46 172 19C172 -8 170 -36 168 -45Z","flat":"M12 -170C15 -174 18 -175 21 -175C24 -175 27 -173 27 -173C57 -156 81 -129 106 -112C195 -50 226 11 226 57C226 114 182 150 136 153C129 153 122 152 115 150C104 147 92 143 81 136C75 131 64 122 59 122C57 122 56 122 54 123C47 126 43 133 43 140C44 162 50 402 50 422C50 433 41 439 31 439C17 439 1 429 0 411C0 411 4 -160 12 -170ZM47 -81C47 -81 44 -21 44 19C44 35 45 47 46 51C50 63 76 85 90 93C99 98 108 100 116 100C126 100 135 96 141 89C151 78 157 61 157 42C157 24 152 3 140 -18C127 -42 98 -74 68 -93C64 -95 61 -96 58 -96C49 -96 47 -86 47 -81Z","natural":"M141 181C139 181 138 180 137 180C137 180 73 157 47 157C41 157 37 158 37 162V329C37 336 31 341 25 341H12C5 341 0 336 0 329V-186C0 -192 3 -195 8 -195C9 -195 11 -194 12 -194C12 -194 14 -194 15 -193C29 -187 85 -163 114 -163C124 -163 131 -166 131 -174V-323C131 -330 136 -335 143 -335H156C162 -335 168 -330 168 -323V179C168 184 164 187 160 187C159 187 157 187 156 186ZM37 39C37 53 98 79 122 79C128 79 131 78 131 74V-29C131 -47 74 -70 49 -70C42 -70 37 -68 37 -64Z","brace":"M0 500C24 463 37 435 37 397C37 330 2 251 2 175C2 121 20 48 61 1C64 -3 71 1 69 6C45 45 37 91 37 131C37 212 69 285 69 354C69 404 56 452 16 500C55 547 69 595 69 645C69 714 37 788 37 868C37 909 44 954 68 993C71 999 63 1003 60 999C19 951 2 879 2 824C2 748 37 669 37 602C37 564 24 537 0 500Z","w":{"sharp":9.96,"flat":9.04,"natural":6.72}};
 function pclStaffSVG(notes, names, k, mode) {
   if (mode === 'off') return '';
   const LET = 'CDEFGAB', NATP = [0, 2, 4, 5, 7, 9, 11];
   const S = 10, H = S / 2;                     // line gap, step
-  const TREB = { top: 0 }, BASS = { top: mode === 'grand' ? 72 : 0 };
+  const TREB = { top: 0 }, BASS = { top: mode === 'grand' ? 100 : 0 };
   const showT = mode === 'treble' || mode === 'grand', showB = mode === 'bass' || mode === 'grand';
   // diatonic index of the top line: treble F5 = 38, bass A3 = 26
   const yOf = (staff, d) => staff.top + ((staff === TREB ? 38 : 26) - d) * H;
@@ -674,74 +680,71 @@ function pclStaffSVG(notes, names, k, mode) {
     return { n, d, L, staff, show };
   }).sort((a, b) => a.d - b.d);
 
-  const X0 = 40 + Math.abs(sig) * 8;          // first note column after the key signature
-  const NX = X0 + 34;                          // note head x
-  let out = '';
-  const line = (x1, y, x2, w = 1) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke-width="${w}"/>`;
-  const W = NX + 30;
-
-  for (const [staff, show, key] of [[TREB, showT, 'T'], [BASS, showB, 'B']]) {
-    if (!show) continue;
-    out += `<g class="sl">`;
-    for (let i = 0; i < 5; i++) out += line(0, staff.top + i * S, W, 0.9);
-    out += `</g>`;
-    out += key === 'T' ? treble(6, staff.top) : bass(6, staff.top);
-    const list = sig > 0 ? SIGD[key].s : SIGD[key].f;
-    for (let i = 0; i < Math.abs(sig); i++) out += accidental(40 + i * 8, yOf(staff, list[i]), sig > 0 ? 1 : -1);
-  }
-  if (mode === 'grand') out += `<line x1="0.5" y1="0" x2="0.5" y2="${BASS.top + 40}" stroke-width="1.2"/>`;
-
-  /* seconds: alternate heads to the right */
-  for (let i = 1; i < items.length; i++) {
-    const a = items[i - 1], b = items[i];
-    b.dx = (b.staff === a.staff && b.d - a.d === 1 && !a.dx) ? 12 : 0;
-  }
-  /* ledger lines */
-  for (const it of items) {
-    const y = yOf(it.staff, it.d), top = it.staff.top, bot = it.staff.top + 4 * S;
-    const x = NX + (it.dx || 0);
-    for (let ly = bot + S; ly <= y + 0.1; ly += S) out += line(x - 9, ly, x + 9, 1);
-    for (let ly = top - S; ly >= y - 0.1; ly -= S) out += line(x - 9, ly, x + 9, 1);
-  }
-  /* accidentals: stack into columns to the left so they never collide */
+  /* accidentals: assign columns (right to left) so they never collide */
   const cols = [];
   for (const it of [...items].reverse()) {
     if (it.show === null) continue;
     const y = yOf(it.staff, it.d);
     let c = 0;
-    while (cols[c] && cols[c].some((oy) => Math.abs(oy - y) < 15)) c++;
-    (cols[c] = cols[c] || []).push(y);
-    out += accidental(NX - 16 - c * 9, y, it.show);
+    while (cols[c] && cols[c].some((oy) => Math.abs(oy - y) < 30)) c++;
+    (cols[c] = cols[c] || []).push(y); it.col = c;
   }
+  const KS = 44;                                // key signature starts one space after the clef
+  const X0 = KS + Math.abs(sig) * 11 + (sig ? 8 : 0);
+  const HW0 = 8.44;
+  const NX = X0 + 6 + cols.length * 12 + HW0;   // note head centre
+  let out = '';
+  const line = (x1, y, x2, w = 1) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke-width="${w}"/>`;
+  const HW = HW0, W = NX + HW + (items.some((it) => it.dx) || items.length > 1 && items.some((b, i) => i && b.staff === items[i - 1].staff && b.d - items[i - 1].d <= 1) ? 2 * HW : 0) + 22;               // HW = half the width of a whole-note head
+
+  for (const [staff, show, key] of [[TREB, showT, 'T'], [BASS, showB, 'B']]) {
+    if (!show) continue;
+    out += `<g class="sl">`;
+    for (let i = 0; i < 5; i++) out += line(0, staff.top + i * S, W, 1);
+    out += `</g>`;
+    out += key === 'T' ? glyph('gClef', 7, staff.top + 30) : glyph('fClef', 7, staff.top + 10);
+    const list = sig > 0 ? SIGD[key].s : SIGD[key].f;
+    for (let i = 0; i < Math.abs(sig); i++) out += accidental(KS + i * 11, yOf(staff, list[i]), sig > 0 ? 1 : -1);
+  }
+  /* system: left barline (+ brace on a grand staff) and a closing thin barline */
+  const y0 = showT ? TREB.top : BASS.top, y1 = (showB ? BASS.top : TREB.top) + 40;
+  out += `<line x1="0.8" y1="${y0}" x2="0.8" y2="${y1}" stroke-width="1.6"/><line x1="${W - 0.8}" y1="${y0}" x2="${W - 0.8}" y2="${y1}" stroke-width="1.6"/>`;
+  if (mode === 'grand') { const bs = (y1 - y0) / 1000;
+    out += `<path class="gl" d="${GL.brace}" transform="translate(${(-70 * bs - 3).toFixed(1)} ${y1}) scale(${bs.toFixed(4)} ${-bs.toFixed(4)})"/>`; }
+
+  /* seconds: alternate heads to the right */
+  for (let i = 1; i < items.length; i++) {
+    const a = items[i - 1], b = items[i];
+    b.dx = (b.staff === a.staff && b.d - a.d <= 1 && !a.dx) ? 2 * HW - 1.3 : 0;
+  }
+  /* ledger lines */
+  for (const it of items) {
+    const y = yOf(it.staff, it.d), top = it.staff.top, bot = it.staff.top + 4 * S;
+    const x = NX + (it.dx || 0);
+    for (let ly = bot + S; ly <= y + 0.1; ly += S) out += line(x - HW - 4, ly, x + HW + 4, 1.6);
+    for (let ly = top - S; ly >= y - 0.1; ly -= S) out += line(x - HW - 4, ly, x + HW + 4, 1.6);
+  }
+  /* accidentals: stack into columns to the left so they never collide */
+  for (const it of items) if (it.show !== null) out += accidental(NX - HW - 3 - it.col * 12, yOf(it.staff, it.d), it.show, true);
   /* note heads */
   out += `<g class="nh">`;
   for (const it of items) {
     const y = yOf(it.staff, it.d), x = NX + (it.dx || 0);
-    out += `<ellipse cx="${x}" cy="${y}" rx="5.6" ry="3.9" transform="rotate(-18 ${x} ${y})"/>`;
+    out += glyph('whole', x - HW, y);
   }
   out += `</g>`;
 
-  const yMin = (showT ? TREB.top : BASS.top) - 34, yMax = (showB ? BASS.top : TREB.top) + 40 + 34;
-  return `<svg class="staff" viewBox="-2 ${yMin} ${W + 4} ${yMax - yMin}" overflow="visible" aria-hidden="true">${out}</svg>`;
+  const yMin = (showT ? TREB.top : BASS.top) - 36, yMax = (showB ? BASS.top : TREB.top) + 40 + 34;
+  return `<svg class="staff" viewBox="${mode === 'grand' ? -16 : -2} ${yMin} ${W + (mode === 'grand' ? 18 : 4)} ${yMax - yMin}" overflow="visible" aria-hidden="true">${out}</svg>`;
 
-  /* ---- vector glyphs ---- */
-  function treble(x, top) {
-    // G clef drawn as one stroke, curling around the G line (top + 30)
-    const t = (px, py) => `${(x + px).toFixed(1)} ${(top + py).toFixed(1)}`;
-    return `<path class="clef" d="M${t(5.2, 47)} C${t(10, 50.5)} ${t(13.6, 46)} ${t(12.6, 38)} L${t(9.2, 2)} C${t(8.6, -6)} ${t(10.8, -12)} ${t(13.4, -12)} C${t(16.6, -12)} ${t(17.2, -4)} ${t(13.2, 1.5)} C${t(8, 8.5)} ${t(2, 13.5)} ${t(2, 23)} C${t(2, 31.5)} ${t(8.5, 36)} ${t(14.5, 34.5)} C${t(20, 33)} ${t(21.2, 26.5)} ${t(17.5, 23)} C${t(14, 19.8)} ${t(8.6, 21.5)} ${t(8.4, 26)} C${t(8.3, 28.6)} ${t(10, 30.4)} ${t(12, 30.6)}" fill="none" stroke-width="1.7" stroke-linecap="round"/>` +
-      `<circle cx="${x + 5.4}" cy="${top + 45.4}" r="2.6"/>`;
+  /* ---- Bravura glyphs (font units, y up; 250 units = 1 staff space) ---- */
+  function glyph(n, x, y) {
+    return `<path class="gl" d="${GL[n]}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(0.04 -0.04)"/>`;
   }
-  function bass(x, top) {
-    // F clef: curl starting on the F line (top + 10) plus two dots around it
-    const t = (px, py) => `${(x + px).toFixed(1)} ${(top + py).toFixed(1)}`;
-    return `<circle cx="${x + 4.6}" cy="${top + 10}" r="3"/>` +
-      `<path class="clef" d="M${t(2.2, 9.2)} C${t(2.4, 2.4)} ${t(8.6, -0.8)} ${t(13.4, 0.6)} C${t(19.4, 2.4)} ${t(20.4, 9.4)} ${t(17.6, 16.4)} C${t(14.6, 23.6)} ${t(8, 29.6)} ${t(1.6, 33)}" fill="none" stroke-width="1.9" stroke-linecap="round"/>` +
-      `<circle cx="${x + 24}" cy="${top + 5.2}" r="1.6"/><circle cx="${x + 24}" cy="${top + 14.8}" r="1.6"/>`;
-  }
-  function accidental(x, y, a) {
-    if (a === 1) return `<g class="acc"><line x1="${x - 1.6}" y1="${y - 8}" x2="${x - 1.6}" y2="${y + 9}" stroke-width="1"/><line x1="${x + 1.8}" y1="${y - 9}" x2="${x + 1.8}" y2="${y + 8}" stroke-width="1"/><line x1="${x - 4}" y1="${y - 1.8}" x2="${x + 4}" y2="${y - 3.8}" stroke-width="2.2"/><line x1="${x - 4}" y1="${y + 3.8}" x2="${x + 4}" y2="${y + 1.8}" stroke-width="2.2"/></g>`;
-    if (a === -1) return `<g class="acc"><line x1="${x - 2.6}" y1="${y - 11}" x2="${x - 2.6}" y2="${y + 4}" stroke-width="1.1"/><path d="M${x - 2.6} ${y + 4} C${x + 1} ${y + 1.5} ${x + 4.4} ${y - 1} ${x + 3.4} ${y - 3} C${x + 2.4} ${y - 5} ${x - 0.8} ${y - 3.4} ${x - 2.6} ${y - 1.4}" fill="none" stroke-width="1.5"/></g>`;
-    return `<g class="acc"><line x1="${x - 2.2}" y1="${y - 9}" x2="${x - 2.2}" y2="${y + 4}" stroke-width="1"/><line x1="${x + 2.2}" y1="${y - 4}" x2="${x + 2.2}" y2="${y + 9}" stroke-width="1"/><line x1="${x - 2.2}" y1="${y - 1.2}" x2="${x + 2.2}" y2="${y - 2.6}" stroke-width="2"/><line x1="${x - 2.2}" y1="${y + 4}" x2="${x + 2.2}" y2="${y + 2.6}" stroke-width="2"/></g>`;
+  // a = 1 sharp, -1 flat, 0 natural; right = x is the right edge (else the left edge)
+  function accidental(x, y, a, right) {
+    const n = a === 1 ? 'sharp' : a === -1 ? 'flat' : 'natural';
+    return glyph(n, right ? x - GL.w[n] : x, y);
   }
 }
 
@@ -797,7 +800,7 @@ function fit(el,maxW){
   el.style.fontSize='';const w=el.scrollWidth;
   if(w>maxW&&w>0){const fs=parseFloat(el.ownerDocument.defaultView.getComputedStyle(el).fontSize);el.style.fontSize=(fs*maxW/w).toFixed(1)+'px'}
 }
-const fitMain=()=>{if(chordEl.className!=='hint')fit(chordEl,(area.clientWidth||innerWidth)*.96)};
+const fitMain=()=>{if(chordEl.className!=='hint'){const sw=$('#stw'),side=sw.parentNode===mid&&sw.offsetWidth?sw.offsetWidth+56*(E().lay.size/100):0;fit(chordEl,(area.clientWidth||innerWidth)*.96-side)}};
 addEventListener('resize',()=>{fitMain();renderMini()});
 function renderHist(){
   const e=E();
