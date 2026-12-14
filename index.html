@@ -148,7 +148,8 @@ section .sub{color:var(--mut);margin:0 0 40px;max-width:40em}
   <p class="sub">インストールは無料です。Pro 版はアプリ内でライセンスキーを入力すると有効になります。</p>
   <div class="dl">
     <div class="dlc"><h3>Windows</h3><p>Windows 10 / 11（64bit）に対応しています。</p>
-      <a class="btn pri" href="https://github.com/bergamasuque822/PianoChordLens/releases/latest/download/PianoChordLens-Setup.exe">Windows 版をダウンロード</a></div>
+      <a class="btn pri" href="https://github.com/bergamasuque822/PianoChordLens/releases/latest/download/PianoChordLens-Setup.exe">Windows 版をダウンロード</a>
+      <p class="dln">初回は Windows の確認画面が出ることがあります。<a href="#install">インストール手順</a>をご覧ください。</p></div>
     <div class="dlc"><h3>ブラウザ版</h3><p>インストール不要の無料版。Windows・Mac の Chrome / Edge で MIDI キーボードが使えます（Safari 非対応）。</p>
       <a class="btn sec" href="app/">ブラウザで開く</a></div>
   </div>
@@ -158,6 +159,7 @@ section .sub{color:var(--mut);margin:0 0 40px;max-width:40em}
 .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
 .steps h3{font-size:22px;margin-bottom:14px}
 .steps ol{margin:0;padding-left:1.3em}.steps li{margin:0 0 10px}
+.dln{font-size:13px;color:var(--mut);margin:12px 0 0}.dln a{color:inherit}
 .steps code{background:var(--pan);border-radius:4px;padding:1px 6px;font-size:14px}
 @media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -166,8 +168,9 @@ section .sub{color:var(--mut);margin:0 0 40px;max-width:40em}
   <p class="sub">インストールから Pro の有効化まで、数分で終わります。</p>
   <div class="steps">
     <div><h3>インストール（Windows）</h3><ol>
+      <li>Edge で「一般的にダウンロードされていません」と表示されたら、「…」→「保存」→「詳細表示」→「保持する」を押します。</li>
       <li>ダウンロードした <code>PianoChordLens-Setup.exe</code> を開きます。</li>
-      <li>「Windows によって PC が保護されました」と表示されたら、「詳細情報」→「実行」を押します。</li>
+      <li>「Windows によって PC が保護されました」と表示されたら、画面内の「詳細情報」を押し、表示される「実行」を押します。</li>
       <li>画面に従ってインストールし、デスクトップのアイコンから起動します。</li>
       <li>MIDI キーボードをつなぐと自動で認識します。</li>
     </ol></div>
@@ -190,7 +193,7 @@ details.q p{margin:12px 0 0;color:var(--mut)}
 <section id="faq"><div class="wrap">
   <h2>よくある質問</h2>
   <details class="q"><summary>どの MIDI キーボードで使えますか？</summary><p>USB や Bluetooth でパソコンに MIDI 機器として認識されるキーボード、電子ピアノ、シンセサイザーなら使えます。購入前に無料版で動作を確かめてください。</p></details>
-  <details class="q"><summary>インストール時に「PC が保護されました」と出ます。</summary><p>新しく公開されたアプリに表示される Windows の確認画面です。「詳細情報」→「実行」でインストールできます。</p></details>
+  <details class="q"><summary>インストール時に「PC が保護されました」と出ます。</summary><p>新しく公開されたアプリで、ダウンロード数がまだ少ないときに表示される Windows（SmartScreen）の確認画面です。画面内の「詳細情報」を押すと「実行」ボタンが出るので、それを押すとインストールできます。Edge でダウンロード時に「一般的にダウンロードされていません」と出た場合は、「…」→「保存」→「詳細表示」→「保持する」で保存できます。必ずこのサイトのダウンロードボタンから入手してください。</p></details>
   <details class="q"><summary>ライセンスキーは何台で使えますか？</summary><p>1 つのキーでパソコン 2 台まで有効化できます。買い替えのときは、古いパソコンで「このPCで解除」を押すか、Polar のマイページから解除してください。</p></details>
   <details class="q"><summary>ネットにつながっていなくても使えますか？</summary><p>はい。有効化のときだけインターネット接続が必要です。その後は、最後の確認から 30 日間オフラインでも Pro を使えます。</p></details>
   <details class="q"><summary>Mac で使えますか？</summary><p>アプリは Windows 専用です。Mac では無料のブラウザ版を Chrome / Edge でお使いいただけます（Pro 版の機能はありません）。</p></details>
