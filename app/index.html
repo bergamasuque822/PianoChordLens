@@ -108,6 +108,13 @@ body.edit header{visibility:hidden}
 #notes{font-size:12px;color:var(--mut);letter-spacing:.18em;min-height:1.5em}
 #bar{width:140px;height:1px;background:var(--line);overflow:hidden}
 #bar i{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;will-change:transform}
+#stw{position:relative;line-height:0}
+#srz{display:none;position:absolute;right:-22px;bottom:-22px;width:16px;height:16px;border-radius:50%;background:var(--acc);cursor:nwse-resize;touch-action:none}
+body.stfree #stw{position:absolute;left:var(--sx,50%);top:var(--sy,75%);transform:translate(-50%,-50%);z-index:4;pointer-events:none}
+body.stfree #staff{--cs:var(--ss,1);margin-top:0}
+body.edit #stw{pointer-events:auto;outline:1px dashed var(--acc);outline-offset:10px;cursor:move;touch-action:none;user-select:none}
+body.edit #stw:has(#staff:empty){outline:none}
+body.edit #stw:not(:has(#staff:empty)) #srz{display:block}
 #staff{line-height:0;color:var(--ink);margin-top:calc(4px * var(--cs,1))}
 #staff svg{height:calc(118px * var(--cs,1));width:auto;stroke:currentColor;fill:currentColor;overflow:visible}
 #staff svg.g{height:calc(196px * var(--cs,1))}
@@ -131,7 +138,7 @@ body.ovm #staff{color:var(--ovfg)}
     <div id="notes"></div>
     <div id="bar"><i></i></div>
     <div id="cands"></div>
-    <div id="staff"></div>
+    <div id="stw"><div id="staff"></div><span id="srz"></span></div>
     <span id="rz"></span>
   </div></div>
   <div id="histw">
@@ -247,6 +254,8 @@ details.row[open] summary::after{content:"−"}
   <div class="row" data-pro><div class="lb"><span data-i="kbPos"></span></div><div class="seg" id="kbPos"></div></div>
   <div class="row" data-pro><div class="lb"><span data-i="kbH"></span><span class="val" id="kbHV"></span></div><input type="range" id="kbH" min="50" max="170" step="5"></div>
   <div class="row" data-pro><div class="lb"><span data-i="cSize"></span><span class="val" id="cSizeV"></span></div><input type="range" id="cSize" min="40" max="250" step="5"></div>
+  <div class="row" data-pro><div class="lb"><span data-i="stPos"></span></div><div class="seg" id="stPos"></div></div>
+  <div class="row" id="sSizeRow"><div class="lb"><span data-i="sSize"></span><span class="val" id="sSizeV"></span></div><input type="range" id="sSize" min="40" max="250" step="5"></div>
   <div class="row" data-pro><button class="btn" id="layReset" data-i="layReset"></button></div>
   </section>
 
@@ -319,7 +328,7 @@ const NTROWS=[
 ];
 
 /* ---------- settings ---------- */
-const DEFLAY={x:50,y:46,size:100,kbPos:'bottom',kbH:100,kx:2,ky:68,kw:96};
+const DEFLAY={x:50,y:46,size:100,kbPos:'bottom',kbH:100,kx:2,ky:68,kw:96,stPos:'attached',sx:50,sy:75,ss:100};
 const STORE='pianochordlens.v2';
 const DEF={lang:'ja',theme:'light',style:'jp',nt:{...PRESETS.jp},key:'',keyText:'',delay:120,cands:4,slash:true,tens:true,degree:true,transpose:0,sustain:false,showHist:true,holdLast:false,staff:'off',input:'all',edition:'pro',lay:{...DEFLAY},ov:{bg:'green',fg:'white',size:100,kb:false}};
 let S=structuredClone(DEF);
@@ -345,14 +354,14 @@ const TX={
   transpose:'移調表示',transNote:'移調楽器の記譜音でコード名を表示します。',concert:'なし（実音）',semi:'半音',
   hStream:'ミニウィンドウ・配信',miniL:'常に最前面のミニウィンドウ',miniOpen:'ミニウィンドウを開く',miniNote:'Chrome / Edge では他のアプリより手前に常に表示されます。',mini:'ミニウィンドウ',miniFail:'ミニウィンドウを開けませんでした。ダウンロード版をChrome/Edgeで開いてください。',
   ovL:'配信オーバーレイ',ovBg:'背景',ovFg:'文字色',ovSize:'サイズ',ovKb:'鍵盤を表示',ovHere:'この画面で開始',ovWin:'別ウィンドウで開く',ovNote:'OBSでは「ウィンドウキャプチャ」＋「クロマキー」でグリーンバックを抜いてください。終了はEscキーかダブルクリック。',green:'グリーン',blue:'ブルー',black:'黒',transparent:'透明',white:'白',accent:'オレンジ',ovExit:'Escキーで終了',winFail:'別ウィンドウを開けませんでした',
-  hDevice:'機器',staffL:'五線譜',staffNote:'弾いている和音を五線譜で表示します。キーを設定すると調号も表示します。',sOff:'オフ',sTreble:'ト音記号',sBass:'ヘ音記号',sGrand:'大譜表',proPill:'Pro',holdLast:'鍵盤を離してもコードを表示し続ける',holdNote:'オンにすると、次のコードを弾くまで直前のコードを表示したままにします。',free:'自由配置',license:'ライセンス',activate:'有効化',buy:'購入ページ',deactivate:'このPCで解除',licPro:'Pro（有効）',licFree:'無料版',licBad:'ライセンスキーを確認してください',licNet:'ネットに接続できません。接続を確認してください',licLimit:'有効化できる台数の上限に達しています',licOk:'Proを有効化しました。ありがとうございます！',licKeyPh:'ライセンスキー',soon:'Pro 機能はデスクトップ版（Windows / Mac）で購入・利用できます',soonD:'Pro版の販売ページは準備中です',miniNoteD:'他のアプリより手前に常に表示されます。ショートカット: Ctrl + Shift + M',showHist:'履歴を表示',tBasic:'基本',tNotation:'表記',tLayout:'レイアウト',tStream:'配信',hLayout:'レイアウト',layL:'表示位置とサイズ',editLay:'レイアウトを編集',kbPos:'鍵盤の位置',bottom:'下',top:'上',hidden:'非表示',kbH:'鍵盤の高さ',cSize:'コード表示の大きさ',layReset:'初期レイアウトに戻す',layNote:'編集中はコード表示と鍵盤をドラッグで好きな位置へ移動、右下の丸をドラッグで拡大・縮小できます。配信オーバーレイにも反映されます。',editHint:'コード表示と鍵盤をドラッグで移動・右下の丸で拡大縮小',reset:'リセット',done:'完了',input:'MIDI入力',all:'すべての入力',clearClick:'クリック入力をクリア',history:'履歴',copy:'Copy',copied:'Copied',clear:'Clear',noDev:'MIDI機器なし',unsup:'MIDI非対応のブラウザです（Chrome / Edge推奨）',denied:'MIDIが許可されていません（アドレスバー左のアイコン → MIDI デバイス → 許可 → 再読み込み）',hint:'MIDIキーボードを弾くか、下の鍵盤をクリックしてください',pro:'Pro',free:'無料版',focus:'集中モード',proOnly:'Pro 版の機能です（デスクトップ版）'},
+  hDevice:'機器',staffL:'五線譜',staffNote:'弾いている和音を五線譜で表示します。キーを設定すると調号も表示します。',sOff:'オフ',sTreble:'ト音記号',sBass:'ヘ音記号',sGrand:'大譜表',proPill:'Pro',holdLast:'鍵盤を離してもコードを表示し続ける',holdNote:'オンにすると、次のコードを弾くまで直前のコードを表示したままにします。',free:'自由配置',license:'ライセンス',activate:'有効化',buy:'購入ページ',deactivate:'このPCで解除',licPro:'Pro（有効）',licFree:'無料版',licBad:'ライセンスキーを確認してください',licNet:'ネットに接続できません。接続を確認してください',licLimit:'有効化できる台数の上限に達しています',licOk:'Proを有効化しました。ありがとうございます！',licKeyPh:'ライセンスキー',soon:'Pro 機能はデスクトップ版（Windows / Mac）で購入・利用できます',soonD:'Pro版の販売ページは準備中です',miniNoteD:'他のアプリより手前に常に表示されます。ショートカット: Ctrl + Shift + M',showHist:'履歴を表示',tBasic:'基本',tNotation:'表記',tLayout:'レイアウト',tStream:'配信',hLayout:'レイアウト',layL:'表示位置とサイズ',editLay:'レイアウトを編集',kbPos:'鍵盤の位置',bottom:'下',top:'上',hidden:'非表示',kbH:'鍵盤の高さ',cSize:'コード表示の大きさ',stPos:'五線譜の位置',stUnder:'コードの下',sSize:'五線譜の大きさ',layReset:'初期レイアウトに戻す',layNote:'編集中はコード表示・五線譜・鍵盤をドラッグで好きな位置へ移動、右下の丸をドラッグで拡大・縮小できます。配信オーバーレイにも反映されます。',editHint:'コード・五線譜・鍵盤をドラッグで移動・右下の丸で拡大縮小',reset:'リセット',done:'完了',input:'MIDI入力',all:'すべての入力',clearClick:'クリック入力をクリア',history:'履歴',copy:'Copy',copied:'Copied',clear:'Clear',noDev:'MIDI機器なし',unsup:'MIDI非対応のブラウザです（Chrome / Edge推奨）',denied:'MIDIが許可されていません（アドレスバー左のアイコン → MIDI デバイス → 許可 → 再読み込み）',hint:'MIDIキーボードを弾くか、下の鍵盤をクリックしてください',pro:'Pro',free:'無料版',focus:'集中モード',proOnly:'Pro 版の機能です（デスクトップ版）'},
  en:{key:'Key',keyPh:'Am, E♭ major, Es-Dur, auto',bad:'Not recognized',autoL:'Auto',est:'Listening…',settings:'Settings',edition:'Edition',editionNote:'This browser version is the free edition. Key settings, notation options, layout editing, the mini window and the streaming overlay come with Pro in the desktop app (¥2,000, one-time).',upgrade:'About Pro (¥2,000, one-time)',lang:'Language',theme:'Theme',light:'Light',dark:'Dark',system:'System',
   hDetect:'Detection',delay:'Stability delay',delayNote:'Waits until the keys settle, so brushing a key does not flip the chord.',cands:'Candidates',slash:'Slash chords',tens:'Tensions',degree:'Roman numerals',sustain:'Sustain pedal',susNote:'While the pedal is down, released keys still count toward the chord.',
   hNotation:'Notation',preset:'Preset',ntDetail:'Per chord type',ntMaj7:'Major 7th',ntMin:'Minor',ntHdim:'Half-diminished',ntDim:'Diminished',ntAug:'Augmented',ntSus:'Suspended',ntExt:'Tensions',ntAcc:'Accidentals',ntSix9:'6th + 9th',ntAdd:'Added notes',ntOmit:'Omitted 3rd',custom:'Custom',
   transpose:'Transpose',transNote:'Shows chord names at written pitch for transposing instruments.',concert:'None (concert)',semi:'semitones',
   hStream:'Mini window & streaming',miniL:'Always-on-top mini window',miniOpen:'Open mini window',miniNote:'In Chrome / Edge it stays above all other apps.',mini:'Mini window',miniFail:'Could not open the mini window. Open the downloaded file in Chrome / Edge.',
   ovL:'Streaming overlay',ovBg:'Background',ovFg:'Text color',ovSize:'Size',ovKb:'Show keyboard',ovHere:'Start here',ovWin:'Open in new window',ovNote:'In OBS, use Window Capture plus a Chroma Key filter to remove the green. Press Esc or double-click to exit.',green:'Green',blue:'Blue',black:'Black',transparent:'Transparent',white:'White',accent:'Orange',ovExit:'Press Esc to exit',winFail:'Could not open a new window',
-  hDevice:'Device',staffL:'Staff notation',staffNote:'Shows the chord you play on a staff. With a key set, the key signature is shown too.',sOff:'Off',sTreble:'Treble',sBass:'Bass',sGrand:'Grand staff',proPill:'Pro',holdLast:'Keep showing the chord after release',holdNote:'When on, the last chord stays until you play the next one.',free:'Free',license:'License',activate:'Activate',buy:'Buy',deactivate:'Deactivate on this computer',licPro:'Pro (active)',licFree:'Free',licBad:'Please check your license key',licNet:'Cannot reach the server. Check your connection',licLimit:'This key has reached its activation limit',licOk:'Pro activated. Thank you!',licKeyPh:'License key',soon:'Pro features are available in the desktop app (Windows / Mac)',soonD:'The Pro store page is coming soon',miniNoteD:'Stays above all other apps. Shortcut: Ctrl + Shift + M',showHist:'Show history',tBasic:'General',tNotation:'Notation',tLayout:'Layout',tStream:'Streaming',hLayout:'Layout',layL:'Position & size',editLay:'Edit layout',kbPos:'Keyboard position',bottom:'Bottom',top:'Top',hidden:'Hidden',kbH:'Keyboard height',cSize:'Chord size',layReset:'Reset layout',layNote:'While editing, drag the chord display or the keyboard anywhere and drag the dot at its corner to resize. The streaming overlay uses the same layout.',editHint:'Drag the chord or keyboard to move, corner dot to resize',reset:'Reset',done:'Done',input:'MIDI input',all:'All inputs',clearClick:'Clear clicked notes',history:'History',copy:'Copy',copied:'Copied',clear:'Clear',noDev:'No MIDI device',unsup:'Web MIDI not supported (use Chrome / Edge)',denied:'MIDI is blocked (allow MIDI devices from the icon left of the address bar, then reload)',hint:'Play your MIDI keyboard or click the keys below',pro:'Pro',free:'Free',focus:'Focus mode',proOnly:'This is a Pro feature'}
+  hDevice:'Device',staffL:'Staff notation',staffNote:'Shows the chord you play on a staff. With a key set, the key signature is shown too.',sOff:'Off',sTreble:'Treble',sBass:'Bass',sGrand:'Grand staff',proPill:'Pro',holdLast:'Keep showing the chord after release',holdNote:'When on, the last chord stays until you play the next one.',free:'Free',license:'License',activate:'Activate',buy:'Buy',deactivate:'Deactivate on this computer',licPro:'Pro (active)',licFree:'Free',licBad:'Please check your license key',licNet:'Cannot reach the server. Check your connection',licLimit:'This key has reached its activation limit',licOk:'Pro activated. Thank you!',licKeyPh:'License key',soon:'Pro features are available in the desktop app (Windows / Mac)',soonD:'The Pro store page is coming soon',miniNoteD:'Stays above all other apps. Shortcut: Ctrl + Shift + M',showHist:'Show history',tBasic:'General',tNotation:'Notation',tLayout:'Layout',tStream:'Streaming',hLayout:'Layout',layL:'Position & size',editLay:'Edit layout',kbPos:'Keyboard position',bottom:'Bottom',top:'Top',hidden:'Hidden',kbH:'Keyboard height',cSize:'Chord size',stPos:'Staff position',stUnder:'Below chord',sSize:'Staff size',layReset:'Reset layout',layNote:'While editing, drag the chord display, staff or keyboard anywhere and drag the dot at its corner to resize. The streaming overlay uses the same layout.',editHint:'Drag the chord, staff or keyboard to move, corner dot to resize',reset:'Reset',done:'Done',input:'MIDI input',all:'All inputs',clearClick:'Clear clicked notes',history:'History',copy:'Copy',copied:'Copied',clear:'Clear',noDev:'No MIDI device',unsup:'Web MIDI not supported (use Chrome / Edge)',denied:'MIDI is blocked (allow MIDI devices from the icon left of the address bar, then reload)',hint:'Play your MIDI keyboard or click the keys below',pro:'Pro',free:'Free',focus:'Focus mode',proOnly:'This is a Pro feature'}
 };
 const t=k=>TX[S.lang][k]??k;
 const toastEl=$('#toast');let toastT;
@@ -887,6 +896,8 @@ function applyLayout(){
   b.setProperty('--lx',L.x+'%');b.setProperty('--ly',L.y+'%');b.setProperty('--cs',L.size/100);b.setProperty('--kh',L.kbH/100);
   b.setProperty('--kx',(L.kx??2)+'vw');b.setProperty('--ky',(L.ky??68)+'vh');b.setProperty('--kbwid',(L.kw??96)+'vw');
   document.body.classList.toggle('kbtop',L.kbPos==='top');document.body.classList.toggle('kbhide',L.kbPos==='hidden');document.body.classList.toggle('kbfree',L.kbPos==='free');
+  const sf=L.stPos==='free';b.setProperty('--sx',(L.sx??50)+'%');b.setProperty('--sy',(L.sy??75)+'%');b.setProperty('--ss',(L.ss??100)/100);
+  document.body.classList.toggle('stfree',sf);const stw=$('#stw'),want=$(sf?'#area':'#mid');if(stw.parentNode!==want)want.insertBefore(stw,sf?null:$('#rz'));
 }
 let drag=null;
 mid.addEventListener('pointerdown',ev=>{
@@ -922,7 +933,27 @@ kbw.addEventListener('pointermove',ev=>{
 });
 const endK=()=>{if(kdrag){kdrag=null;save();syncLayCtl()}};
 kbw.addEventListener('pointerup',endK);kbw.addEventListener('pointercancel',endK);
+/* staff: drag to move (detaches it from the chord), corner dot to resize */
+const stw=$('#stw');let sdrag=null;
+stw.addEventListener('pointerdown',ev=>{
+  if(!document.body.classList.contains('edit'))return;
+  ev.preventDefault();ev.stopPropagation();const a=area.getBoundingClientRect();
+  if(S.lay.stPos!=='free'){const r=stw.getBoundingClientRect();
+    Object.assign(S.lay,{stPos:'free',sx:+((r.left+r.width/2-a.left)/a.width*100).toFixed(1),sy:+((r.top+r.height/2-a.top)/a.height*100).toFixed(1),ss:S.lay.size});applyLayout()}
+  sdrag={rz:!!ev.target.closest('#srz'),sx0:ev.clientX,sy0:ev.clientY,sx:S.lay.sx,sy:S.lay.sy,ss:S.lay.ss,w:a.width||1,h:a.height||1};
+  stw.setPointerCapture(ev.pointerId);
+});
+stw.addEventListener('pointermove',ev=>{
+  if(!sdrag)return;const dx=ev.clientX-sdrag.sx0,dy=ev.clientY-sdrag.sy0;
+  if(sdrag.rz)S.lay.ss=Math.round(clamp(sdrag.ss+(dx+dy)/3,40,250));
+  else{S.lay.sx=+clamp(sdrag.sx+dx/sdrag.w*100,3,97).toFixed(1);S.lay.sy=+clamp(sdrag.sy+dy/sdrag.h*100,3,97).toFixed(1)}
+  applyLayout();
+});
+const endS=()=>{if(sdrag){sdrag=null;save();syncLayCtl()}};
+stw.addEventListener('pointerup',endS);stw.addEventListener('pointercancel',endS);
 function syncLayCtl(){
+  seg($('#stPos'),[['attached',t('stUnder')],['free',t('free')]],S.lay.stPos||'attached');
+  $('#sSize').value=S.lay.ss??100;$('#sSizeV').textContent=(S.lay.ss??100)+'%';$('#sSizeRow').hidden=S.lay.stPos!=='free'||!isPro();
   seg($('#kbPos'),['bottom','top','free','hidden'].map(v=>[v,t(v)]),S.lay.kbPos);
   $('#kbH').value=S.lay.kbH;$('#kbHV').textContent=S.lay.kbH+'%';
   $('#cSize').value=S.lay.size;$('#cSizeV').textContent=S.lay.size+'%';
@@ -934,6 +965,8 @@ const layReset=()=>{S.lay={...DEFLAY};save();syncUI()};
 $('#layReset').addEventListener('click',layReset);$('#layReset2').addEventListener('click',layReset);
 $('#kbPos').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){S.lay.kbPos=b.dataset.v;save();applyLayout();syncLayCtl()}});
 $('#kbH').addEventListener('input',ev=>{S.lay.kbH=+ev.target.value;$('#kbHV').textContent=S.lay.kbH+'%';applyLayout();save()});
+$('#stPos').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){S.lay.stPos=b.dataset.v;if(b.dataset.v==='free'&&S.lay.ss==null)S.lay.ss=S.lay.size;save();applyLayout();syncLayCtl()}});
+$('#sSize').addEventListener('input',ev=>{S.lay.ss=+ev.target.value;$('#sSizeV').textContent=S.lay.ss+'%';applyLayout();save()});
 $('#cSize').addEventListener('input',ev=>{S.lay.size=+ev.target.value;$('#cSizeV').textContent=S.lay.size+'%';applyLayout();save()});
 
 /* ---------- MIDI ---------- */
