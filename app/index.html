@@ -99,8 +99,6 @@ body.focus #exitF{display:grid}
 #area{position:relative;min-height:0}
 #mid{position:absolute;left:var(--lx,50%);top:var(--ly,46%);transform:translate(-50%,-50%);display:flex;flex-direction:row;align-items:center;gap:calc(28px * var(--cs,1));text-align:center;width:max-content;max-width:none}
 body.stleft #mid{flex-direction:row-reverse}
-#mid.side #cblk{align-items:flex-end;text-align:right}
-body.stleft #mid.side #cblk{align-items:flex-start;text-align:left}
 #cblk{display:flex;flex-direction:column;align-items:center;gap:calc(12px * var(--cs,1))}
 body:not(.edit) #mid>#stw:has(#staff:empty){display:none}
 #rz{display:none;position:absolute;right:-26px;bottom:-26px;width:18px;height:18px;border-radius:50%;background:var(--acc);cursor:nwse-resize;touch-action:none}
