@@ -88,6 +88,7 @@ section .sub{color:var(--mut);margin:0 0 40px;max-width:40em}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px}
 .card h3{font-size:21px;margin-bottom:8px}
 .card p{margin:0;color:var(--mut);font-size:15px}
+.card .pt{display:inline-block;font:400 11px Inter,sans-serif;letter-spacing:.08em;color:var(--acc);border:1px solid currentColor;border-radius:99px;padding:1px 8px;margin-left:8px;vertical-align:middle}
 .card .k{font:200 34px/1 Jost,sans-serif;color:var(--acc);margin-bottom:14px;display:block}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -95,13 +96,13 @@ section .sub{color:var(--mut);margin:0 0 40px;max-width:40em}
   <h2>演奏を止めずに、コードを確認。</h2>
   <p class="sub">弾くそばから、いちばん自然なコード名を大きく表示します。ほかの解釈も小さく並ぶので、ボイシングの研究や耳コピにも役立ちます。</p>
   <div class="grid">
-    <div class="card"><span class="k">C7(♭9,♯11)</span><h3>テンションも分数コードも</h3><p>セブンス、テンション、sus、dim、aug、分数コードまで判定。どんな音の組み合わせにも名前を付けます。</p></div>
-    <div class="card"><span class="k">V7 → I</span><h3>キーに合わせた表記</h3><p>キーを入力（Am、ニ長調、Es-Dur など）すると♯/♭を書き分け、度数も表示。弾いた内容から調を自動推定もできます。</p></div>
+    <div class="card"><span class="k">C7(♭9,♯11)</span><h3>テンションも分数コードも<span class="pt">PRO</span></h3><p>セブンス、テンション、sus、dim、aug、分数コードまで判定。どんな音の組み合わせにも名前を付けます。</p></div>
+    <div class="card"><span class="k">V7 → I</span><h3>キーに合わせた表記<span class="pt">PRO</span></h3><p>キーを入力（Am、ニ長調、Es-Dur など）すると♯/♭を書き分け、度数も表示。弾いた内容から調を自動推定もできます。</p></div>
     <div class="card"><span class="k">120 ms</span><h3>ちらつかない表示</h3><p>確定までの待ち時間を調整でき、一瞬触れた鍵盤でコードが変わりません。離鍵後も表示し続けるモードもあります。</p></div>
-    <div class="card"><span class="k">▣</span><h3>常に最前面のミニウィンドウ</h3><p>DAW や譜面アプリの上に小さく表示。Ctrl + Shift + M でいつでも開閉できます。</p></div>
-    <div class="card"><span class="k">OBS</span><h3>配信オーバーレイ</h3><p>グリーンバックのウィンドウを OBS で取り込めば、配信画面にコード名を重ねられます。</p></div>
-    <div class="card"><span class="k">𝄞 𝄢</span><h3>五線譜でも確認</h3><p>弾いている和音を、ト音記号・ヘ音記号・大譜表の五線譜で表示。キーを決めれば調号と臨時記号も正しく書き分けます。</p></div>
-    <div class="card"><span class="k">CΔ7</span><h3>表記もレイアウトも自由に</h3><p>M7 / maj7 / Δ、m7(♭5) / ø など表記をタイプごとに選択。コード表示と鍵盤の位置・大きさも自由に変えられます。</p></div>
+    <div class="card"><span class="k">▣</span><h3>常に最前面のミニウィンドウ<span class="pt">PRO</span></h3><p>DAW や譜面アプリの上に小さく表示。Ctrl + Shift + M でいつでも開閉できます。</p></div>
+    <div class="card"><span class="k">OBS</span><h3>配信オーバーレイ<span class="pt">PRO</span></h3><p>グリーンバックのウィンドウを OBS で取り込めば、配信画面にコード名を重ねられます。</p></div>
+    <div class="card"><span class="k">𝄞 𝄢</span><h3>五線譜でも確認<span class="pt">PRO</span></h3><p>弾いている和音を、ト音記号・ヘ音記号・大譜表の五線譜で表示。キーを決めれば調号と臨時記号も正しく書き分けます。</p></div>
+    <div class="card"><span class="k">CΔ7</span><h3>表記もレイアウトも自由に<span class="pt">PRO</span></h3><p>M7 / maj7 / Δ、m7(♭5) / ø など表記をタイプごとに選択。コード表示・鍵盤の位置や大きさ、五線譜の大きさも自由に変えられます。</p></div>
   </div>
 </div></section>
 
@@ -126,7 +127,7 @@ section .sub{color:var(--mut);margin:0 0 40px;max-width:40em}
     </div>
     <div class="plan pro">
       <h3>Pro 版</h3><div class="p">¥2,000 <small>税込・買い切り</small></div>
-      <ul><li>無料版のすべての機能</li><li>キー設定・自動推定と度数表示</li><li>テンション・分数コードの表示</li><li>五線譜表示（ト音記号・ヘ音記号・大譜表、調号付き）</li><li>コードタイプごとの表記カスタマイズ・移調表示</li><li>常に最前面のミニウィンドウ</li><li>配信オーバーレイ</li><li>レイアウト編集（コード表示・鍵盤）</li><li>1 つのキーでパソコン 2 台まで</li></ul>
+      <ul><li>無料版のすべての機能</li><li>キー設定・自動推定と度数表示</li><li>テンション・分数コードの表示</li><li>五線譜表示（ト音記号・ヘ音記号・大譜表、調号付き）</li><li>コードタイプごとの表記カスタマイズ・移調表示</li><li>常に最前面のミニウィンドウ</li><li>配信オーバーレイ</li><li>レイアウト編集（コード表示・五線譜・鍵盤）</li><li>1 つのキーでパソコン 2 台まで</li></ul>
       <a class="btn pri" href="https://buy.polar.sh/polar_cl_WNNf1ZZNIMVmUZhIRJcVYJIllBrMGsoWun3Sd2HK3YM">Pro を購入する</a>
       <p style="font-size:12px;color:var(--mut);margin:12px 0 0">購入前に、無料版での動作確認をお願いします。<a href="#tokusho">特定商取引法に基づく表記</a>・<a href="#refund">返品・返金</a>・<a href="#terms">利用規約</a></p>
     </div>
@@ -268,7 +269,7 @@ table.tk th{width:12em;font-weight:400;color:var(--mut)}
   <p>お問い合わせ：<a href="mailto:otakimaybe@gmail.com">otakimaybe@gmail.com</a></p>
 </div></section>
 
-<footer><div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 22px"><span>© 2026 PianoChordLens（坂本真人）</span><a href="#tokusho">特定商取引法に基づく表記</a><a href="#refund">返品・返金</a><a href="#terms">利用規約</a><a href="#privacy">プライバシー</a><a href="mailto:otakimaybe@gmail.com">お問い合わせ</a></div></footer>
+<footer><div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 22px"><span>© 2026 PianoChordLens（坂本真人）</span><a href="#tokusho">特定商取引法に基づく表記</a><a href="#refund">返品・返金</a><a href="#terms">利用規約</a><a href="#privacy">プライバシー</a><a href="mailto:otakimaybe@gmail.com">お問い合わせ</a><a href="app/LICENSE-Bravura.txt">五線譜記号のライセンス（Bravura）</a></div></footer>
 
 <script>
 {
