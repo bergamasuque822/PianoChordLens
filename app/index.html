@@ -366,7 +366,7 @@ svg.sys .mn{font-size:9px;fill:#999}
 svg.sys .sel{fill:#cf6a32}
 svg.sys .hit{fill:transparent;stroke:none;cursor:pointer}
 .chart{display:grid;grid-template-columns:repeat(var(--cc,4),minmax(0,1fr));border-left:1px solid #bbb;row-gap:18px}
-.cbar{display:flex;position:relative;border-right:1px solid #bbb;min-height:68px;align-items:flex-end;padding:24px 6px 6px}.cbar.on{background:#f8ebe2}
+.cbar{display:flex;position:relative;border-right:1px solid #bbb;min-height:68px;align-items:flex-end;padding:24px 6px 6px}.cbar.on{background:#f8ebe2}.cbar.air{margin-top:22px}
 .cbn{position:absolute;top:2px;left:6px;font:400 9px Inter;color:#999}
 .cslot{flex:1 1 0;min-width:0;font:300 21px Jost,var(--jp);cursor:pointer;padding:4px 6px;border-radius:6px;min-height:32px;color:#141414;white-space:nowrap;overflow:visible;position:relative}
 .cslot:hover{background:#f4efe9}.cslot.sel{color:#cf6a32}
@@ -1830,8 +1830,11 @@ const REC=(()=>{
     return rows;
   }
   function chartHTML(){
-    const rows=chartRows();
-    return `<h1 class="sct${take.title?'':' un'}">${esc(take.title||t('untitled'))}</h1><div class="scm">${esc($('#scMeta').textContent+(keyObj()?'   '+keyLabel(take.key):''))}</div><div class="chart" style="--cc:${BM().m.some(m=>m.slots.length>4)?2:4}">`+rows.map(r=>`<div class="cbar${sel&&sel.bar===r.b?' on':''}" data-b="${r.b}"${brk('brc',r.b-1)?' style="grid-column-start:1"':''}><span class="cbn">${r.b+1}</span>${secAt(r.b)?`<span class="csec" data-b="${r.b}">${esc(secAt(r.b).s)}</span>`:''}${r.chg?`<span class="cbc">${esc(r.chg)}</span>`:''}`+r.slots.map((z,i)=>{
+    const rows=chartRows(),cc=BM().m.some(m=>m.slots.length>4)?2:4;
+    /* a line with a section note gets a little air above it (all its bars, so the line stays level) */
+    let ln=[];const lines=[ln];rows.forEach(r=>{if(ln.length===cc||(ln.length&&brk('brc',r.b-1)))lines.push(ln=[]);ln.push(r)});
+    lines.forEach((l,i)=>{if(i&&l.some(r=>secAt(r.b)))for(const r of l)r.air=true});
+    return `<h1 class="sct${take.title?'':' un'}">${esc(take.title||t('untitled'))}</h1><div class="scm">${esc($('#scMeta').textContent+(keyObj()?'   '+keyLabel(take.key):''))}</div><div class="chart" style="--cc:${cc}">`+rows.map(r=>`<div class="cbar${sel&&sel.bar===r.b?' on':''}${r.air?' air':''}" data-b="${r.b}"${brk('brc',r.b-1)?' style="grid-column-start:1"':''}><span class="cbn">${r.b+1}</span>${secAt(r.b)?`<span class="csec" data-b="${r.b}">${esc(secAt(r.b).s)}</span>`:''}${r.chg?`<span class="cbc">${esc(r.chg)}</span>`:''}`+r.slots.map((z,i)=>{
       const show=z.c&&!z.same;
       return `<div class="cslot${sel&&sel.ct===r.s+z.o?' sel':''}" data-bar="${r.b}" data-slot="${i}" data-o="${z.o}"${z.ci>=0?` data-ci="${z.ci}"`:''}>${show?`<span>${esc(z.c.full)}</span>`:''}</div>`}).join('')+'</div>').join('')+'</div>';
   }
@@ -1841,7 +1844,7 @@ const REC=(()=>{
     let line='',n=0;const end=()=>{if(line)lines.push(line+'|');line='';n=0};
     rows.forEach(r=>{
       const cs=r.slots.filter(z=>z.c&&!z.same).map(z=>z.c.full),q=secAt(r.b);
-      if(q){end();lines.push('['+q.s+']')}
+      if(q){end();if(lines[lines.length-1]!=='')lines.push('');lines.push('['+q.s+']')}
       line+='| '+(r.chg?'('+r.chg.replace('　',' ')+') ':'')+cs.join(' ')+' ';if(++n===4||brk('brc',r.b))end();
     });end();
     return lines.join('\n');
@@ -2505,7 +2508,7 @@ const REC=(()=>{
     for(const id of['scUp','scDown','scShort','scLong','scDel']){$('#'+id).hidden=!nv;$('#'+id).disabled=!on||!!sel.rest}
     if(sel&&sel.ch!==undefined)$('#scDel').disabled=false;
     $('#scUndo').disabled=!undo.length;syncPlay();
-    const im=!!(take&&take.imp);$('#scSec').disabled=barOf(sel)===null;$('#scRetake').hidden=im;$('#scFineL').hidden=!im||!take.pn;if(im)seg($('#scFine'),FINE.map(v=>[v,t('if_'+v)]),FINE.includes(take.fine)?take.fine:'auto');
+    const im=!!(take&&take.imp);$('#scSec').disabled=barOf(sel)===null;$('#scRetake').hidden=im;$('#scMidi').hidden=im;$('#scFineL').hidden=!im||!take.pn;if(im)seg($('#scFine'),FINE.map(v=>[v,t('if_'+v)]),FINE.includes(take.fine)?take.fine:'auto');
   }
   function setKey(txt){
     let v=parseKeyText(txt);if(v===null){toast(t('keyBad'));render();return}
