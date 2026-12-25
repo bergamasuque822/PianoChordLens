@@ -64,6 +64,8 @@ body[data-ui=dark] .dot{background:#333}
 .ib{height:34px;width:34px;border:0;background:none;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--ink);opacity:.7}
 .ib:hover{opacity:1}
 .ib:hover{color:var(--ink);background:var(--pan)}
+@media(min-width:940px){header{flex-wrap:nowrap}header>*{flex-shrink:0}.dot{flex:none}.st{flex:0 1 auto;min-width:0}#mst{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}@media(max-width:1079px){#liveVol{display:none}}
+#liveW{display:flex;align-items:center;gap:10px}#liveB{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 9px;border:1px solid var(--bd);border-radius:16px;background:none;color:var(--mut);font:400 12px Inter,var(--jp);cursor:pointer;white-space:nowrap}#liveB:hover{color:var(--ink)}#liveB[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}#liveB .w,#liveB[aria-pressed=true] .x{display:none}#liveB[aria-pressed=true] .w{display:inline}#liveVol{width:80px;accent-color:var(--acc)}body.recording #liveVol{display:none}
 #proPill{font:500 12px Inter,sans-serif;letter-spacing:.06em;color:#fff;background:var(--acc);border-radius:12px;padding:4px 12px;text-decoration:none}
 #proPill:hover{filter:brightness(.92)}
 .badge{font:400 9px Inter,sans-serif;letter-spacing:.08em;border:1px solid var(--acc);color:var(--acc);border-radius:4px;padding:1px 5px}
@@ -81,6 +83,7 @@ body.focus #exitF{display:grid}
     <span id="keyOut"></span>
   </div>
   <a id="proPill" href="https://bergamasuque822.github.io/PianoChordLens/#pricing" target="_blank" rel="noopener" data-i="proPill"></a>
+  <div id="liveW" hidden><button id="liveB" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15 9.5a4 4 0 0 1 0 5M17.5 7a7.5 7.5 0 0 1 0 10"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg><span data-i="liveL"></span></button><input type="range" id="liveVol" min="0" max="100" data-t="pPvol"></div>
   <button class="ib" id="recB" data-t="recB">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 6h11M3 10h11M3 14h8M3 18h8"/><circle class="rd" cx="18" cy="16" r="3.6"/></svg>
   </button>
@@ -249,7 +252,6 @@ details.row[open] summary::after{content:"−"}
   <div class="row"><div class="lb"><span data-i="holdLast"></span><button class="sw sp" role="switch" id="holdLast"></button></div><p class="note" data-i="holdNote"></p></div>
   <div class="row"><div class="lb"><span data-i="showHist"></span><button class="sw sp" role="switch" id="showHist"></button></div></div>
   <div class="row"><div class="lb"><span data-i="sustain"></span><button class="sw sp" role="switch" id="sustain"></button></div><p class="note" data-i="susNote"></p></div>
-  <div class="row" data-pro><div class="lb"><span data-i="liveL"></span><button class="sw sp" role="switch" id="liveB"></button></div><label class="lvr" id="liveVR" hidden><span data-i="volL"></span><input type="range" id="liveVol" min="0" max="100"></label></div>
   </section>
 
   <section data-tab="notation">
@@ -357,7 +359,6 @@ svg.sys .bh{fill:transparent;stroke:none}svg.sys .bh.on{fill:#f8ebe2}
 svg.sys .sec{cursor:pointer}svg.sys .sec rect{fill:#fff;stroke:#141414;stroke-width:1}svg.sys .sec text{font:500 14px Jost,Inter,sans-serif}svg.sys .sec:hover rect{stroke:#cf6a32}
 .csec{position:absolute;top:0;left:24px;max-width:calc(100% - 30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px/1.3 Jost,var(--jp);border:1px solid #141414;border-radius:2px;padding:1px 6px;cursor:pointer;z-index:1;background:#fff}.csec:hover{border-color:#cf6a32}
 #barMenu{position:fixed;z-index:80;min-width:190px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.18)}#barMenu b{display:block;font:400 11px Inter,var(--jp);color:var(--mut);padding:4px 10px}#barMenu button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:400 13px Inter,var(--jp);padding:8px 10px;border-radius:6px;cursor:pointer}#barMenu button:hover{background:var(--pan)}
-.lvr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:8px}.lvr[hidden]{display:none}.lvr input{flex:1}svg.sys .cs:hover{fill:#cf6a32}
 svg.sys .mn{font-size:9px;fill:#999}
 svg.sys .sel{fill:#cf6a32}
 svg.sys .hit{fill:transparent;stroke:none;cursor:pointer}
@@ -488,14 +489,14 @@ const E=()=>EC;
 
 /* ---------- i18n ---------- */
 const TX={
- ja:{rImp:'ピアノの MIDI ファイルを読み込む',iT:'ピアノの MIDI から譜面を作る',iGo:'譜面とコード譜を作る',spdL:'再生速度',pPlayC:'▶ コード名で再生',liveL:'音を鳴らす',secB:'セクションメモ',secPh:'Aメロ、サビ …',secAdd:'セクションメモを追加',secEdit:'セクションメモを編集',barN:'{n} 小節目',barIns:'後ろに小節を追加',barDel:'この小節を削除',lastBar:'最後の1小節は削除できません',iLen:'約 {n} 小節',iFineL:'1小節のコード数',if_auto:'自動',if_1:'1つ',if_2:'2つまで',if_4:'4つまで',wTs:'途中で拍子が変わります。いちばん長い拍子に合わせるので、変わった後は小節の区切りがずれることがあります。',wTempo:'途中でテンポが変わります。譜面と再生は、代表的なテンポひとつにまとめます。',wFree:'音がテンポの拍に合っていないようです。小節の区切りやコードの位置がずれることがあります。',wCut:'ファイルの一部が壊れているため、読めたところまで使います。',mBad:'MIDI ファイルとして読み込めませんでした',mNone:'使える音符が見つかりませんでした',mBig:'ファイルが大きすぎるか、曲が長すぎて読み込めません',mNoCh:'コードと判断できる和音が見つかりませんでした',stFull:'保存できる容量がいっぱいです。古い譜面を削除してください',recB:'録音して譜面にする',recT:'録音して譜面にする',rBpmL:'テンポ（BPM）',rTsL:'拍子',rGridL:'音符の細かさ',g4:'4分音符',g8:'8分音符',g16:'16分音符',rTripL:'3連符も使う',rClickL:'クリック音',rCiL:'カウント',ci0:'なし',ci1:'1小節',ci2:'2小節',rNote:'クリックに合わせて弾くと、設定した細かさにそろえて譜面にします。中央のド（C4）から上はト音記号、下はヘ音記号に書きます。キーが未設定なら、演奏から推定します。スペースキーでも開始・停止できます。',rGo:'録音開始',rTakesL:'保存した譜面（新しい順に30件まで）',rCustom:'自由に設定',rGrL:'拍のまとまり',rGrC:'候補',grBad:'2+2+3 のように、数字と + で入力してください',grSum:'合計を {n} にしてください（今は {s}）',rGrN:'「2+2+3」のように打ち込めます。クリックの強弱と、譜面で音符をつなぐ単位になります。',barsU:'小節',delSure:'本当に削除',keyBad:'キーを読み取れませんでした。Am、変ホ長調、Es-Dur のように入力してください',noRoom:'次の音符があるため、これ以上長くできません',recEarly:'カウント中に弾いた音は譜面に入りません',saved:'保存しました',saveErr:'保存できませんでした',recCount:'カウント',recStop:'停止',recNone:'音が録音されませんでした',viewNotes:'譜面',viewChart:'コード譜',exText:'テキストでコピー',retake:'録り直す',untitled:'無題',copiedT:'コピーしました',close:'閉じる',tUp:'↑ 半音上',tDown:'↓ 半音下',tShort:'← 短く',tLong:'→ 長く',tDel:'削除',tUndo:'元に戻す',pPlay:'▶ 再生',pStop:'■ 停止',pSpeed:'再生速度',pPiano:'ピアノ音',pCvol:'クリックの音量',pPvol:'ピアノの音量',volL:'音量',noAudio:'音を出せませんでした',key:'キー',keyPh:'Am・ニ長調・Es-Dur・auto',bad:'認識できません',autoL:'自動',est:'推定中…',settings:'設定',edition:'エディション',editionNote:'このブラウザ版は無料版です。キー設定・表記のカスタマイズ・レイアウト編集・ミニウィンドウ・配信オーバーレイなどは、デスクトップ版の Pro（¥2,000・買い切り）で使えます。',upgrade:'Pro 版について（¥2,000・買い切り）',lang:'言語',theme:'テーマ',light:'白',dark:'黒',system:'システム',
+ ja:{rImp:'ピアノの MIDI ファイルを読み込む',iT:'ピアノの MIDI から譜面を作る',iGo:'譜面とコード譜を作る',spdL:'再生速度',pPlayC:'▶ コード名で再生',liveL:'音を鳴らす',secB:'セクションメモ',secPh:'Aメロ、サビ …',secAdd:'セクションメモを追加',secEdit:'セクションメモを編集',barN:'{n} 小節目',barIns:'後ろに小節を追加',barDel:'この小節を削除',barPlay:'この小節から再生',barBr:'この小節で改行する',barNoBr:'改行をやめる',lastBar:'最後の1小節は削除できません',iLen:'約 {n} 小節',iFineL:'1小節のコード数',if_auto:'自動',if_1:'1つ',if_2:'2つまで',if_4:'4つまで',wTs:'途中で拍子が変わります。いちばん長い拍子に合わせるので、変わった後は小節の区切りがずれることがあります。',wTempo:'途中でテンポが変わります。譜面と再生は、代表的なテンポひとつにまとめます。',wFree:'音がテンポの拍に合っていないようです。小節の区切りやコードの位置がずれることがあります。',wCut:'ファイルの一部が壊れているため、読めたところまで使います。',mBad:'MIDI ファイルとして読み込めませんでした',mNone:'使える音符が見つかりませんでした',mBig:'ファイルが大きすぎるか、曲が長すぎて読み込めません',mNoCh:'コードと判断できる和音が見つかりませんでした',stFull:'保存できる容量がいっぱいです。古い譜面を削除してください',recB:'録音して譜面にする',recT:'録音して譜面にする',rBpmL:'テンポ（BPM）',rTsL:'拍子',rGridL:'音符の細かさ',g4:'4分音符',g8:'8分音符',g16:'16分音符',rTripL:'3連符も使う',rClickL:'クリック音',rCiL:'カウント',ci0:'なし',ci1:'1小節',ci2:'2小節',rNote:'クリックに合わせて弾くと、設定した細かさにそろえて譜面にします。中央のド（C4）から上はト音記号、下はヘ音記号に書きます。キーが未設定なら、演奏から推定します。スペースキーでも開始・停止できます。',rGo:'録音開始',rTakesL:'保存した譜面（新しい順に30件まで）',rCustom:'自由に設定',rGrL:'拍のまとまり',rGrC:'候補',grBad:'2+2+3 のように、数字と + で入力してください',grSum:'合計を {n} にしてください（今は {s}）',rGrN:'「2+2+3」のように打ち込めます。クリックの強弱と、譜面で音符をつなぐ単位になります。',barsU:'小節',delSure:'本当に削除',keyBad:'キーを読み取れませんでした。Am、変ホ長調、Es-Dur のように入力してください',noRoom:'次の音符があるため、これ以上長くできません',recEarly:'カウント中に弾いた音は譜面に入りません',saved:'保存しました',saveErr:'保存できませんでした',recCount:'カウント',recStop:'停止',recNone:'音が録音されませんでした',viewNotes:'譜面',viewChart:'コード譜',exText:'テキストでコピー',retake:'録り直す',untitled:'無題',copiedT:'コピーしました',close:'閉じる',tUp:'↑ 半音上',tDown:'↓ 半音下',tShort:'← 短く',tLong:'→ 長く',tDel:'削除',tUndo:'元に戻す',pPlay:'▶ 再生',pStop:'■ 停止',pSpeed:'再生速度',pPiano:'ピアノ音',pCvol:'クリックの音量',pPvol:'ピアノの音量',volL:'音量',noAudio:'音を出せませんでした',key:'キー',keyPh:'Am・ニ長調・Es-Dur・auto',bad:'認識できません',autoL:'自動',est:'推定中…',settings:'設定',edition:'エディション',editionNote:'このブラウザ版は無料版です。キー設定・表記のカスタマイズ・レイアウト編集・ミニウィンドウ・配信オーバーレイなどは、デスクトップ版の Pro（¥2,000・買い切り）で使えます。',upgrade:'Pro 版について（¥2,000・買い切り）',lang:'言語',theme:'テーマ',light:'白',dark:'黒',system:'システム',
   hDetect:'判定',delay:'確定までの遅延',delayNote:'鍵盤に一瞬触れただけではコードが切り替わらないよう、押鍵が安定してから表示します。',cands:'候補の数',slash:'分数コード',tens:'テンション',degree:'度数表示',sustain:'サステインペダル',susNote:'ペダルを踏んでいる間は、離した鍵盤の音も判定に含めます。',
   hNotation:'表記',preset:'プリセット',ntDetail:'コードタイプごとの表記',ntMaj7:'メジャー7th',ntMin:'マイナー',ntHdim:'ハーフディミニッシュ',ntDim:'ディミニッシュ',ntAug:'オーギュメント',ntSus:'サスフォー',ntExt:'テンションの書き方',ntAcc:'変化記号',ntSix9:'6th + 9th',ntAdd:'アド',ntOmit:'3度の省略',custom:'カスタム',
   transpose:'移調表示',transNote:'移調楽器の記譜音でコード名を表示します。',concert:'なし（実音）',semi:'半音',
   hStream:'ミニウィンドウ・配信',miniL:'常に最前面のミニウィンドウ',miniOpen:'ミニウィンドウを開く／閉じる',miniNote:'Chrome / Edge では他のアプリより手前に常に表示されます。',mini:'ミニウィンドウ',miniFail:'ミニウィンドウを開けませんでした。ダウンロード版をChrome/Edgeで開いてください。',
   ovL:'配信オーバーレイ',ovBg:'背景',ovFg:'文字色',ovSize:'サイズ',ovKb:'鍵盤を表示',ovHere:'この画面で開始',ovWin:'別ウィンドウで開く',ovNote:'OBSでは「ウィンドウキャプチャ」＋「クロマキー」でグリーンバックを抜いてください。終了はEscキーかダブルクリック。',green:'グリーン',blue:'ブルー',black:'黒',transparent:'透明',white:'白',accent:'オレンジ',ovExit:'Escキーで終了',winFail:'別ウィンドウを開けませんでした',
   hDevice:'機器',staffL:'五線譜',staffNote:'弾いている和音を五線譜で表示します。キーを設定すると調号も表示します。',sOff:'オフ',sTreble:'ト音記号',sBass:'ヘ音記号',sGrand:'大譜表',proPill:'Pro',holdLast:'鍵盤を離してもコードを表示し続ける',holdNote:'オンにすると、次のコードを弾くまで直前のコードを表示したままにします。',license:'ライセンス',activate:'有効化',buy:'購入ページ',deactivate:'このPCで解除',licPro:'Pro（有効）',licFree:'無料版',licBad:'ライセンスキーを確認してください',licNet:'ネットに接続できません。接続を確認してください',licLimit:'有効化できる台数の上限に達しています',licOk:'Proを有効化しました。ありがとうございます！',licKeyPh:'ライセンスキー',soon:'Pro 機能はデスクトップ版（Windows / Mac）で購入・利用できます',soonD:'Pro版の販売ページは準備中です',miniNoteD:'他のアプリより手前に常に表示されます。ショートカット: Ctrl + Shift + M',showHist:'履歴を表示',tBasic:'基本',tNotation:'表記',tLayout:'レイアウト',tStream:'配信',hLayout:'レイアウト',layL:'表示位置とサイズ',editLay:'レイアウトを編集',kbPos:'鍵盤の位置',bottom:'下',top:'上',hidden:'非表示',kbH:'鍵盤の高さ',cSize:'コード表示の大きさ',stPos:'五線譜の位置',freePos:'自由配置',ovSt:'五線譜を表示',stRight:'コードの右',stLeft:'コードの左',sSize:'五線譜の大きさ',layReset:'初期レイアウトに戻す',layNote:'編集中はコード表示（五線譜を含む）と鍵盤をドラッグで好きな位置へ移動、右下の丸をドラッグで拡大・縮小できます。五線譜の右下の丸では五線譜だけの大きさを変えられます。配信オーバーレイにも反映されます。',editHint:'コードと鍵盤をドラッグで移動・右下の丸で拡大縮小',reset:'リセット',done:'完了',input:'MIDI入力',all:'すべての入力',clearClick:'クリック入力をクリア',history:'履歴',copy:'Copy',copied:'Copied',clear:'Clear',noDev:'MIDI機器なし',unsup:'MIDI非対応のブラウザです（Chrome / Edge推奨）',denied:'MIDIが許可されていません（アドレスバー左のアイコン → MIDI デバイス → 許可 → 再読み込み）',hint:'MIDIキーボードを弾くか、下の鍵盤をクリックしてください',pro:'Pro',free:'無料版',focus:'集中モード',proOnly:'Pro 版の機能です（デスクトップ版）'},
- en:{rImp:'Import a piano MIDI file',iT:'Score from piano MIDI',iGo:'Make score and chord chart',spdL:'Speed',pPlayC:'▶ Play chord names',liveL:'Play sound',secB:'Section note',secPh:'Verse, Chorus …',secAdd:'Add section note',secEdit:'Edit section note',barN:'Bar {n}',barIns:'Add a bar after this',barDel:'Delete this bar',lastBar:'The last remaining bar cannot be deleted',iLen:'about {n} bars',iFineL:'Chords per bar',if_auto:'Auto',if_1:'1',if_2:'Up to 2',if_4:'Up to 4',wTs:'The time signature changes. The longest one is used throughout, so bar lines may drift after a change.',wTempo:'The tempo changes. The score and playback use one representative tempo.',wFree:'The notes do not seem to follow the beat, so bar lines and chord positions may be off.',wCut:'Part of the file is damaged; what could be read is used.',mBad:'Could not read this as a MIDI file',mNone:'No usable notes found',mBig:'This file is too large or too long',mNoCh:'No chords could be recognised',stFull:'Storage is full. Please delete some old scores',recB:'Record to score',recT:'Record to score',rBpmL:'Tempo (BPM)',rTsL:'Time signature',rGridL:'Quantize to',g4:'Quarter',g8:'8th',g16:'16th',rTripL:'Allow triplets',rClickL:'Click',rCiL:'Count-in',ci0:'None',ci1:'1 bar',ci2:'2 bars',rNote:'Play along with the click and your playing is aligned to the chosen grid. Notes from middle C (C4) up go on the treble staff, lower notes on the bass staff. With no key set, the key is estimated from your playing. Space also starts and stops.',rGo:'Start recording',rTakesL:'Saved scores (latest 30)',rCustom:'Custom',rGrL:'Beat grouping',rGrC:'Presets',grBad:'Type numbers joined by +, like 2+2+3',grSum:'The total must be {n} (now {s})',rGrN:'Type it like 2+2+3. Sets the click accents and how notes are beamed.',barsU:'bars',delSure:'Really delete',keyBad:'Could not read that key (e.g. Am, E♭ major, Es-Dur)',noRoom:'The next note is in the way',recEarly:'Notes played during the count-in are not included',saved:'Saved',saveErr:'Could not save',recCount:'Count-in',recStop:'Stop',recNone:'Nothing was recorded',viewNotes:'Notation',viewChart:'Chord chart',exText:'Copy as text',retake:'Record again',untitled:'Untitled',copiedT:'Copied',close:'Close',tUp:'↑ Semitone up',tDown:'↓ Semitone down',tShort:'← Shorter',tLong:'→ Longer',tDel:'Delete',tUndo:'Undo',pPlay:'▶ Play',pStop:'■ Stop',pSpeed:'Playback speed',pPiano:'Piano',pCvol:'Click volume',pPvol:'Piano volume',volL:'Volume',noAudio:'Could not play sound',key:'Key',keyPh:'Am, E♭ major, Es-Dur, auto',bad:'Not recognized',autoL:'Auto',est:'Listening…',settings:'Settings',edition:'Edition',editionNote:'This browser version is the free edition. Key settings, notation options, layout editing, the mini window and the streaming overlay come with Pro in the desktop app (¥2,000, one-time).',upgrade:'About Pro (¥2,000, one-time)',lang:'Language',theme:'Theme',light:'Light',dark:'Dark',system:'System',
+ en:{rImp:'Import a piano MIDI file',iT:'Score from piano MIDI',iGo:'Make score and chord chart',spdL:'Speed',pPlayC:'▶ Play chord names',liveL:'Play sound',secB:'Section note',secPh:'Verse, Chorus …',secAdd:'Add section note',secEdit:'Edit section note',barN:'Bar {n}',barIns:'Add a bar after this',barDel:'Delete this bar',barPlay:'Play from this bar',barBr:'Break the line after this bar',barNoBr:'Remove the line break',lastBar:'The last remaining bar cannot be deleted',iLen:'about {n} bars',iFineL:'Chords per bar',if_auto:'Auto',if_1:'1',if_2:'Up to 2',if_4:'Up to 4',wTs:'The time signature changes. The longest one is used throughout, so bar lines may drift after a change.',wTempo:'The tempo changes. The score and playback use one representative tempo.',wFree:'The notes do not seem to follow the beat, so bar lines and chord positions may be off.',wCut:'Part of the file is damaged; what could be read is used.',mBad:'Could not read this as a MIDI file',mNone:'No usable notes found',mBig:'This file is too large or too long',mNoCh:'No chords could be recognised',stFull:'Storage is full. Please delete some old scores',recB:'Record to score',recT:'Record to score',rBpmL:'Tempo (BPM)',rTsL:'Time signature',rGridL:'Quantize to',g4:'Quarter',g8:'8th',g16:'16th',rTripL:'Allow triplets',rClickL:'Click',rCiL:'Count-in',ci0:'None',ci1:'1 bar',ci2:'2 bars',rNote:'Play along with the click and your playing is aligned to the chosen grid. Notes from middle C (C4) up go on the treble staff, lower notes on the bass staff. With no key set, the key is estimated from your playing. Space also starts and stops.',rGo:'Start recording',rTakesL:'Saved scores (latest 30)',rCustom:'Custom',rGrL:'Beat grouping',rGrC:'Presets',grBad:'Type numbers joined by +, like 2+2+3',grSum:'The total must be {n} (now {s})',rGrN:'Type it like 2+2+3. Sets the click accents and how notes are beamed.',barsU:'bars',delSure:'Really delete',keyBad:'Could not read that key (e.g. Am, E♭ major, Es-Dur)',noRoom:'The next note is in the way',recEarly:'Notes played during the count-in are not included',saved:'Saved',saveErr:'Could not save',recCount:'Count-in',recStop:'Stop',recNone:'Nothing was recorded',viewNotes:'Notation',viewChart:'Chord chart',exText:'Copy as text',retake:'Record again',untitled:'Untitled',copiedT:'Copied',close:'Close',tUp:'↑ Semitone up',tDown:'↓ Semitone down',tShort:'← Shorter',tLong:'→ Longer',tDel:'Delete',tUndo:'Undo',pPlay:'▶ Play',pStop:'■ Stop',pSpeed:'Playback speed',pPiano:'Piano',pCvol:'Click volume',pPvol:'Piano volume',volL:'Volume',noAudio:'Could not play sound',key:'Key',keyPh:'Am, E♭ major, Es-Dur, auto',bad:'Not recognized',autoL:'Auto',est:'Listening…',settings:'Settings',edition:'Edition',editionNote:'This browser version is the free edition. Key settings, notation options, layout editing, the mini window and the streaming overlay come with Pro in the desktop app (¥2,000, one-time).',upgrade:'About Pro (¥2,000, one-time)',lang:'Language',theme:'Theme',light:'Light',dark:'Dark',system:'System',
   hDetect:'Detection',delay:'Stability delay',delayNote:'Waits until the keys settle, so brushing a key does not flip the chord.',cands:'Candidates',slash:'Slash chords',tens:'Tensions',degree:'Roman numerals',sustain:'Sustain pedal',susNote:'While the pedal is down, released keys still count toward the chord.',
   hNotation:'Notation',preset:'Preset',ntDetail:'Per chord type',ntMaj7:'Major 7th',ntMin:'Minor',ntHdim:'Half-diminished',ntDim:'Diminished',ntAug:'Augmented',ntSus:'Suspended',ntExt:'Tensions',ntAcc:'Accidentals',ntSix9:'6th + 9th',ntAdd:'Added notes',ntOmit:'Omitted 3rd',custom:'Custom',
   transpose:'Transpose',transNote:'Shows chord names at written pitch for transposing instruments.',concert:'None (concert)',semi:'semitones',
@@ -1502,7 +1503,7 @@ const REC=(()=>{
     if(!k)return 0;let li=k.li,pc=k.pc;if(k.minor){li=(li+2)%7;pc=(pc+3)%12}
     const acc=((pc-NATP[li]+18)%12)-6;return SIGT[LETS[li]+(acc===1?'♯':acc===-1?'♭':'')]??0;
   }
-  function chordAt(tt){let c=null;for(const x of take.ch){if(x.t<=tt)c=x;else break}return c}
+  function chordAt(tt){let c=null;for(const x of take.ch){if(x.t<=tt)c=x;else break}return c&&c.till<=tt?null:c}   // till: the name stops being carried on there
   /* positions (diatonic index d, accidental) for a set of pitches: chord-aware names, re-spelled so no two share a line/space */
   function posOf(ns,k,ch){
     const names=ns.length>1&&ch&&ch.sp&&ch.sp.bq!==undefined?chordSpell(ns,{list:[ch.sp]},k):ns.map(n=>spell(((n%12)+12)%12,k));
@@ -1632,7 +1633,7 @@ const REC=(()=>{
     /* systems */
     const tw=Math.max(String(m.n).length,String(m.d).length)>1?14:0,hdr=first=>40+Math.abs(sig)*10+(first?30+tw:8);
     const sys=[];let cur=[],wsum=0;
-    bars.forEach(B=>{const h=hdr(!sys.length);if(cur.length&&h+wsum+B.nat>W){sys.push(cur);cur=[];wsum=0}cur.push(B);wsum+=B.nat});
+    bars.forEach(B=>{const h=hdr(!sys.length);if(cur.length&&(h+wsum+B.nat>W||brk(B.b-1))){sys.push(cur);cur=[];wsum=0}cur.push(B);wsum+=B.nat});
     if(cur.length)sys.push(cur);
     const geo=new Map(),out=[];
     sys.forEach((bs,si)=>{
@@ -1769,6 +1770,7 @@ const REC=(()=>{
   }
   const items0=a=>a;
   let mcx=null;const secW=s=>{mcx=mcx||document.createElement('canvas').getContext('2d');mcx.font='500 14px Jost,Inter,sans-serif';return mcx.measureText(s).width};
+  const brk=b=>(take.br||[]).includes(b);   // new line after this bar
   const secAt=b=>(take.sec||[]).find(q=>q.b===b);
   const beam=(x1,x2,y,dir,th)=>{const y2=dir>0?y+th:y-th;return`<path class="bm" d="M${x1.toFixed(1)} ${y.toFixed(1)}L${x2.toFixed(1)} ${y.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${x1.toFixed(1)} ${y2.toFixed(1)}Z"/>`};
   const tie=(x1,x2,y,dn)=>{const h=Math.min(10,4+(x2-x1)*.08)*dn,xm=(x1+x2)/2;return`<path class="ti" d="M${x1.toFixed(1)} ${y.toFixed(1)}Q${xm.toFixed(1)} ${(y+h*1.4).toFixed(1)} ${x2.toFixed(1)} ${y.toFixed(1)}Q${xm.toFixed(1)} ${(y+h*1.4+dn*1.6).toFixed(1)} ${x1.toFixed(1)} ${y.toFixed(1)}Z"/>`};
@@ -1793,7 +1795,7 @@ const REC=(()=>{
       const cs=(by.get(b)||[]).sort((x,y)=>x.o-y.o),slots=m.slots.map(x=>({o:x.s,c:null,ci:-1}));
       for(const x of cs){let i=m.slotAt(x.o);if(!slots.some(z=>z.o===x.o)){if(slots.some(z=>z.c&&m.slotAt(z.o)===i)||cs.some(z=>z!==x&&m.slotAt(z.o)===i)){slots.push({o:x.o,c:null,ci:-1});slots.sort((p,q)=>p.o-q.o)}}
         const z=slots.filter(z=>z.o<=x.o).pop();z.c=x.c;z.ci=x.ci}
-      if(!slots[0].c&&cur){slots[0].c=cur;slots[0].carry=true}
+      if(!slots[0].c&&cur&&!(cur.till<=b*m.bar)){slots[0].c=cur;slots[0].carry=true}
       let last='';for(const z of slots)if(z.c){if(z.c.full===last&&!z.carry)z.same=true;last=z.c.full;cur=z.c}
       rows.push({b,slots});
     }
@@ -1801,9 +1803,9 @@ const REC=(()=>{
   }
   function chartHTML(){
     const rows=chartRows();
-    return `<h1 class="sct${take.title?'':' un'}">${esc(take.title||t('untitled'))}</h1><div class="scm">${esc($('#scMeta').textContent+(keyObj()?'   '+keyLabel(take.key):''))}</div><div class="chart" style="--cc:${mt(take).slots.length>4?2:4}">`+rows.map(r=>`<div class="cbar${sel&&sel.bar===r.b?' on':''}" data-b="${r.b}"><span class="cbn">${r.b+1}</span>${secAt(r.b)?`<span class="csec" data-b="${r.b}">${esc(secAt(r.b).s)}</span>`:''}`+r.slots.map((z,i)=>{
+    return `<h1 class="sct${take.title?'':' un'}">${esc(take.title||t('untitled'))}</h1><div class="scm">${esc($('#scMeta').textContent+(keyObj()?'   '+keyLabel(take.key):''))}</div><div class="chart" style="--cc:${mt(take).slots.length>4?2:4}">`+rows.map(r=>`<div class="cbar${sel&&sel.bar===r.b?' on':''}" data-b="${r.b}"${brk(r.b-1)?' style="grid-column-start:1"':''}><span class="cbn">${r.b+1}</span>${secAt(r.b)?`<span class="csec" data-b="${r.b}">${esc(secAt(r.b).s)}</span>`:''}`+r.slots.map((z,i)=>{
       const show=z.c&&!z.same;
-      return `<div class="cslot${sel&&sel.ch===z.ci&&z.ci>=0?' sel':''}" data-bar="${r.b}" data-slot="${i}" data-o="${z.o}"${z.ci>=0?` data-ci="${z.ci}"`:''}>${show?`<span>${esc(z.c.full)}</span>`:''}</div>`}).join('')+'</div>').join('')+'</div>';
+      return `<div class="cslot${sel&&sel.ct===r.b*mt(take).bar+z.o?' sel':''}" data-bar="${r.b}" data-slot="${i}" data-o="${z.o}"${z.ci>=0?` data-ci="${z.ci}"`:''}>${show?`<span>${esc(z.c.full)}</span>`:''}</div>`}).join('')+'</div>').join('')+'</div>';
   }
   function chartText(){
     const m=mt(take),rows=chartRows(),k=keyObj(),lines=[];
@@ -1812,7 +1814,7 @@ const REC=(()=>{
     rows.forEach(r=>{
       const cs=r.slots.filter(z=>z.c&&!z.same).map(z=>z.c.full),q=secAt(r.b);
       if(q){end();lines.push('['+q.s+']')}
-      line+='| '+(cs.join(' ')||'%')+' ';if(++n===4)end();
+      line+='| '+cs.join(' ')+' ';if(++n===4||brk(r.b))end();
     });end();
     return lines.join('\n');
   }
@@ -2020,7 +2022,7 @@ const REC=(()=>{
     const e=E(),root=spell(id.r,k),q=qual({b:id.b,ts:id.ts,xn:[]},e.nt,e.tens,false),sl=e.slash&&id.bs!==id.r?'/'+spell(id.bs,k):'';
     return{full:root+q+sl,root,q,sl,sp:{rp:id.r,bq:id.b,root}};
   }
-  const nameAll=(ch,key)=>{const k=key?parseKey(key):null;return ch.map(c=>c.id?{...c,...nameId(c.id,k)}:c).filter((c,i,a)=>!i||c.full!==a[i-1].full||!c.id)};
+  const nameAll=(ch,key)=>{const k=key?parseKey(key):null;return ch.map(c=>c.id?{...c,...nameId(c.id,k)}:c).filter((c,i,a)=>!i||c.full!==a[i-1].full||!c.id||a[i-1].till)};
 
   const unpack=tk=>{const o=[],a=tk.pn;for(let i=0;i<a.length;i+=5)o.push({a:a[i],d:a[i+1],pd:a[i+2],n:a[i+3],v:a[i+4]});return o};
   /* ---- file → take ---- */
@@ -2108,41 +2110,57 @@ const REC=(()=>{
 
   /* ---------- playback ---------- */
   let pb=null,pbBusy=false;
-  const volG=k=>1.4*((R()[k]??80)/100)**2,setVol=(k,v,out)=>{S.rec={...S.rec,[k]:v};save();for(const id of k==='pvol'?['scVol','liveVol']:['scCvol','rCvol'])$('#'+id).value=v;if(out&&!(k==='pvol'&&!pOn()))out.gain.setTargetAtTime(volG(k),ctx.currentTime,.015);if(k==='pvol'&&lout)lout.gain.setTargetAtTime(volG(k),ctx.currentTime,.015)};
+  const volG=k=>1.4*((R()[k]??80)/100)**2,setVol=(k,v,out)=>{S.rec={...S.rec,[k]:v};save();for(const id of k==='pvol'?['scVol','liveVol']:['scCvol','rCvol'])$('#'+id).value=v;if(out&&!(k==='pvol'&&!pOn()))out.gain.setTargetAtTime(volG(k),ctx.currentTime,.015);if(k==='pvol'&&lout)lout.gain.setTargetAtTime(volG(k)/4,lctx.currentTime,.015)};
   const pOn=()=>R().ppiano!==false;
   const pSpeed=()=>+$('#scSpeed').value||1;
   /* soft piano-like tone: a few decaying partials; low notes ring longer */
-  function voice(n,v,t0,out){
+  function voice(n,v,t0,out,ctx,atk=.006){
     const f=440*2**((n-69)/12),g=ctx.createGain(),lp=ctx.createBiquadFilter(),peak=.05+.13*(v/127),dec=Math.max(.5,3.2-(n-36)*.035),os=[];
     lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(9000,f*7+900),t0);lp.frequency.exponentialRampToValueAtTime(Math.min(4000,f*2.5+400),t0+dec);
-    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(peak,t0+.006);
+    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(peak,t0+atk);
     lp.connect(g).connect(out);
     for(const[k,a]of[[1,1],[2,.42],[3,.18],[4,.09]]){if(f*k>12000)break;const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=f*k*(1+.0004*k*k);og.gain.value=a;o.connect(og).connect(lp);o.start(t0);os.push(o)}
     return{g,peak,dec,os};
   }
   function tone(n,v,t0,dur,out){
-    const{g,peak,dec,os}=voice(n,v,t0,out),end=t0+Math.max(.08,dur),lvl=Math.max(.0002,peak*Math.exp(-(end-t0)/dec*1.6));
+    const{g,peak,dec,os}=voice(n,v,t0,out,ctx),end=t0+Math.max(.08,dur),lvl=Math.max(.0002,peak*Math.exp(-(end-t0)/dec*1.6));
     g.gain.exponentialRampToValueAtTime(lvl,end);g.gain.exponentialRampToValueAtTime(.0001,end+.12);for(const o of os)o.stop(end+.15);
   }
   /* ---------- live sound: what is played right now, same tone as playback (S.live, off by default) ----------
+     Made for the shortest delay: its own audio context with the smallest buffer the device allows, every note rendered
+     beforehand (one buffer per minor third), so a key only starts a buffer, and a soft limiter without look-ahead.
      The separate overlay window also receives MIDI, so it must stay silent. */
-  const LV=new Map(),LP=new Set(),mute0=location.hash==='#overlay';let lout=null,lped=false;
-  const liveOK=()=>S.live&&isPro()&&!mute0;
+  const LV=new Map(),LP=new Set(),LB=[],mute0=location.hash==='#overlay';let lctx=null,lout=null,lped=false;
+  const liveOK=()=>S.live&&isPro()&&!mute0,PK=.18;
+  async function liveBuild(){
+    const sr=lctx.sampleRate,c=[];for(let n=22;n<=107;n+=3)c.push(n);c.sort((a,b)=>Math.abs(a-60)-Math.abs(b-60));
+    for(const n of c)try{
+      const len=Math.min(6,Math.max(.5,3.2-(n-36)*.035)*4),o=new OfflineAudioContext(1,Math.ceil(sr*(len+.05)),sr),x=voice(n,127,0,o.destination,o,.0015);
+      x.g.gain.exponentialRampToValueAtTime(Math.max(.0002,x.peak*Math.exp(-len/x.dec*1.6)),len);x.g.gain.linearRampToValueAtTime(0,len+.04);
+      LB[n]=await o.startRendering();
+    }catch(e){return}
+  }
   function liveInit(){
-    if(!liveOK()){hush();return false}
-    try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
-    if(!lout){lout=ctx.createGain();lout.gain.value=volG('pvol');const c=ctx.createDynamicsCompressor();lout.connect(c).connect(ctx.destination)}
-    if(ctx.state!=='running'){ctx.resume().catch(()=>{});return false}
+    if(!liveOK()){hush();if(lctx&&lctx.state==='running')lctx.suspend().catch(()=>{});return false}
+    if(!lctx){
+      try{lctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:0})}catch(e){return false}
+      lout=lctx.createGain();lout.gain.value=volG('pvol')/4;const w=lctx.createWaveShaper(),cv=new Float32Array(4097);
+      for(let i=0;i<4097;i++){const x=(i/2048-1)*4,a=Math.abs(x);cv[i]=Math.sign(x)*(a<.6?a:.6+.38*Math.tanh((a-.6)/.38))}
+      w.curve=cv;lout.connect(w).connect(lctx.destination);liveBuild();
+    }
+    if(lctx.state!=='running'){lctx.resume().catch(()=>{});return false}
     return true;
   }
   function liveOn(n,v){
     if(!liveInit())return;liveOff(n,true);
-    const now=ctx.currentTime,x=voice(n,v,now,lout),T=x.dec*4;x.g.gain.exponentialRampToValueAtTime(.0002,now+T);for(const o of x.os)o.stop(now+T+.05);
+    const now=lctx.currentTime,k=22+3*Math.round((n-22)/3),b=LB[k];let x;
+    if(b){const o=lctx.createBufferSource(),g=lctx.createGain();o.buffer=b;o.playbackRate.value=2**((n-k)/12);g.gain.setValueAtTime((.05+.13*(v/127))/PK,now);o.connect(g).connect(lout);o.start();x={g,os:[o]}}
+    else{x=voice(n,v,now,lout,lctx,.0015);const T=x.dec*4;x.g.gain.exponentialRampToValueAtTime(.0002,now+T);for(const o of x.os)o.stop(now+T+.05)}
     LV.set(n,x);
   }
   function liveOff(n,now){
     if(lped&&!now){if(LV.has(n))LP.add(n);return}
-    LP.delete(n);const x=LV.get(n);if(!x)return;LV.delete(n);const a=ctx.currentTime;
+    LP.delete(n);const x=LV.get(n);if(!x)return;LV.delete(n);const a=lctx.currentTime;
     try{x.g.gain.cancelAndHoldAtTime(a);x.g.gain.exponentialRampToValueAtTime(.0001,a+.12);for(const o of x.os)o.stop(a+.15)}catch(e){}
   }
   function livePedal(on){lped=on;if(!on)for(const n of[...LP])liveOff(n)}
@@ -2150,38 +2168,67 @@ const REC=(()=>{
 
   /* ---------- chord name → notes ----------
      The usual chord tones, read from the name itself, in every notation the app can write. Semitones above the root. */
-  function chordTones(name){
-    const c=parseChord(name.trim());if(!c.root)return null;
-    const pc=x=>(NATP[LETS.indexOf(x[0])]+(x[1]==='♯'?1:x[1]==='♭'?11:0))%12;
-    let q=c.q.replace(/♭/g,'b').replace(/♯/g,'#').replace(/[−–]/g,'-').replace(/[△▲]/g,'Δ').replace(/\s/g,''),th=4,fi=7,sv=0,six=false,power=false;const ex=new Set(),no=new Set();
+  function readQ(q0){
+    let q=q0.replace(/♭/g,'b').replace(/♯/g,'#').replace(/[−–‐ー]/g,'-').replace(/[△▲∆⊿]/g,'Δ').replace(/[○º˚]/g,'°').replace(/[ΦφϕØ∅⌀]/g,'ø').replace(/major/ig,'maj').replace(/minor/ig,'min')
+      .replace(/^\s+/,'').replace(/^(MIN|MI(?!N))/,'m').replace(/^o(?=7|M|$|\()/,'°').replace(/^[Jj](?=7|9|1|$)/,'maj').replace(/\s+/g,',');
+    let th=4,fi=7,sv=0,six=false,power=false,d11=false;const ex=new Set(),no=new Set();
     const eat=(re,f)=>{const m=q.match(re);if(!m)return false;q=q.slice(0,m.index)+'|'+q.slice(m.index+m[0].length);f&&f(m);return true};
-    while(eat(/(?:omit|no)(\d+)/i,m=>no.add(+m[1])));
+    const ten=(a,n)=>{const d=a==='b'||a==='-'?-1:a?1:0;if(n===9||n===2)ex.add(14+d);else if(n===11||n===4)ex.add(17+d);else if(n===13)ex.add(21+d);else if(n===6)ex.add(21+d);else return false;return true};
+    while(eat(/(?:omit|no),?(\d+)/i,m=>no.add(+m[1])));
+    while(eat(/add[,(]*([b#+-]?)(\d+)/i,m=>ten(m[1],+m[2])));
     eat(/^6\(9\)|6\/9|69/,()=>{six=true;ex.add(14)});
-    if(eat(/^(ø|Ø)7?/)){th=3;fi=6;sv=10}
-    else if(eat(/^(dim|°|º)/i)){th=3;fi=6;if(eat(/^\|7/))sv=9}
-    else if(eat(/^(aug|\+)/i))fi=8;
+    if(eat(/^ø7?/)){th=3;fi=6;sv=10}
+    else if(eat(/^(dim|°)/i)){th=3;fi=6;if(eat(/^\|7/))sv=9}
+    else if(eat(/^(aug|\+)5?/i))fi=8;
+    else if(eat(/^-5/))fi=6;
     else if(eat(/^(min|mi(?!n)|m(?!aj|a\d)|-)/))th=3;
     const up=n=>{sv=sv||10;if(n>=9)ex.add(14);if(n===11)ex.add(17);if(n===13)ex.add(21)};
-    let maj=eat(/(maj|Maj|MAJ|ma|M|Δ)(7|9|11|13)?/,m=>{if(m[2]||m[1]==='Δ'){sv=11;if(+m[2]>7)up(+m[2])}});
-    let add=false;while(eat(/add/i))add=true;
-    eat(/^\|*(7|9|11|13|6|5|4|2)(?!\d)/,m=>{const n=+m[1];
-      if(add&&n!==7){ex.add({9:14,11:17,13:21,6:9,5:7,4:5,2:14}[n]);return}
-      if(n===6)six=true;else if(n===5&&!maj)power=true;else if(n===4)th=5;else if(n===2)th=2;else if(n>=7){up(n);if(n===11&&th===4&&sv===10)no.add(3)}});
-    eat(/sus([24]?)/i,m=>{th=m[1]==='2'?2:5;no.delete(3)});
-    if(eat(/alt/i)){sv=sv||10;fi=8;ex.add(13).add(15)}
-    while(eat(/([b#+-]?)(\d+)/,m=>{const a=m[1]==='b'||m[1]==='-'?-1:m[1]?1:0,n=+m[2];
-      if(n===5){if(a)fi=7+a}else if(n===9||n===2)ex.add(14+a);else if(n===11||n===4)ex.add(17+a);else if(n===13)ex.add(21+a);else if(n===6)six=true;else if(n===7&&!sv)sv=10+a}));
-    if(/\+(?!\d)/.test(q))fi=8;
+    const maj=eat(/(maj|Maj|MAJ|ma|Ma|MA|M|Δ),?(7|9|11|13)?/,m=>{if(m[2]||m[1]==='Δ'){sv=11;if(+m[2]>7)up(+m[2])}});
+    eat(/^[|,]*(7|9|11|13|6|5|4|2)(?!\d)/,m=>{const n=+m[1];
+      if(n===6)six=true;else if(n===5){if(!maj)power=true}else if(n===4)th=5;else if(n===2)th=2;else{up(n);if(n===11&&th===4&&sv===10){no.add(3);d11=true}}});
+    eat(/sus([24]?)/i,m=>{th=m[1]==='2'?2:5;if(d11){no.delete(3);d11=false}});
+    let alt=false;if(eat(/alt/i)){alt=true;sv=sv||10;fi=8;ex.add(13).add(15)}
+    while(eat(/([b#+-]?)(\d+)/,m=>{const n=+m[2],a=m[1]==='b'||m[1]==='-'?-1:m[1]?1:0;
+      if(n===5){if(a)fi=7+a}else if(n===6&&!a)six=true;else if(n===7&&!sv)sv=10+a;else ten(m[1],n)}));
+    if(/\+/.test(q))fi=8;
+    return{th,fi,sv,six,power,ex,no,alt:alt||d11,rest:q.replace(/[|,()+\s]/g,'')};
+  }
+  function chordTones(name){
+    const c=parseChord(name.trim());if(!c.root)return null;
+    const pc=x=>(NATP[LETS.indexOf(x[0])]+(x[1]==='♯'?1:x[1]==='♭'?11:0))%12,{th,fi,sv,six,power,ex,no}=readQ(c.q);
     let iv=power?[0,7]:[0,th,fi];if(six)iv.push(9);if(sv)iv.push(sv);iv.push(...ex);
     if(no.has(3))iv=iv.filter(x=>x!==th);if(no.has(5))iv=iv.filter(x=>x!==fi);
     return{r:pc(c.root),b:c.sl?pc(c.sl.slice(1)):pc(c.root),iv:[...new Set(iv)].sort((a,b)=>a-b)};
+  }
+  /* a typed name → the same chord written the way the notation settings say (CM7 → CΔ7). Names that can't be rewritten
+     without changing their notes stay as typed. */
+  function respell(name){
+    const c=parseChord(name),o={...c};if(!c.root)return o;
+    const x=readQ(c.q),xn=[];if(x.rest||x.alt||x.no.has(5))return o;
+    const{th,fi,sv,six}=x;let b=null;
+    if(x.power)b='5';
+    else if(th===4)b=fi===8?{0:'aug',10:'aug7',11:'augM7'}[sv]:fi===6?(sv?{10:'7b5',11:'M7b5'}[sv]:(xn.push('♭5'),'maj')):six&&!sv?'6':{0:'maj',10:'7',11:'M7'}[sv];
+    else if(th===3)b=fi===6?{0:'dim',9:'dim7',10:'m7b5',11:'dimM7'}[sv]:(fi===8&&xn.push('♯5'),six&&!sv?'m6':{0:'min',10:'m7',11:'mM7'}[sv]);
+    else if(th===5)b={0:'sus4',10:'7sus4',11:'M7sus4'}[sv];else if(!sv)b='sus2';
+    if(!b)return o;
+    const e=E(),q=qual({b,ts:[...new Set([...x.ex].map(i=>i%12))].sort((p,q)=>p-q),xn},e.nt,true,x.no.has(3)),full=c.root+q+c.sl;
+    const A=chordTones(name),B=chordTones(full),k=z=>[...new Set(z.iv.map(i=>i%12))].sort().join();
+    if(!B||k(A)!==k(B)||A.b!==B.b)return o;
+    return{full,root:c.root,q,sl:c.sl,sp:{rp:A.r,bq:b,root:c.root}};
+  }
+  /* notation settings changed since this score was last open: rewrite its chord names */
+  function syncNt(){
+    const e=E(),k=JSON.stringify([e.nt,e.tens,e.slash]);if(!take||take.nk===k)return;take.nk=k;
+    if(!take.imp&&!take.chEd)reCh();
+    else{if(take.imp)take.ch=nameAll(take.ch,take.key);for(const c of take.ch)if(!c.id&&!c.nc)Object.assign(c,respell(c.full))}
+    store();
   }
   /* bass note in the left hand (E2–E♭3), the chord stacked from its root in the right (F3–E4) */
   function voicing(name){const c=chordTones(name);if(!c)return[];const r=c.r<5?60+c.r:48+c.r,b=c.b<4?48+c.b:36+c.b;return[b,...c.iv.map(i=>r+i)].filter((n,i,a)=>a.indexOf(n)===i)}
   /* struck at every change and at every bar line */
   function chordEv(){
     const m=mt(take),end=take.bars*m.bar,o=[];
-    take.ch.forEach((c,ci)=>{const e=take.ch[ci+1]?Math.min(end,take.ch[ci+1].t):end,p=voicing(c.full).map((n,i)=>({n,v:i?58:78}));
+    take.ch.forEach((c,ci)=>{const e=Math.min(end,c.till??end,take.ch[ci+1]?take.ch[ci+1].t:end),p=voicing(c.full).map((n,i)=>({n,v:i?58:78}));
       for(let a=c.t;a<e;){const z=Math.min(e,(Math.floor(a/m.bar)+1)*m.bar);if(p.length)o.push({a,d:z-a,p,ci});a=z}});
     return o;
   }
@@ -2194,7 +2241,7 @@ const REC=(()=>{
     if(!ctx){toast(t('noAudio'));return}
     if(!take||$('#score').hidden)return;
     const m=mt(take),tk=60/take.bpm/m.beat/pSpeed(),end=take.bars*m.bar;
-    if(from===undefined)from=sel&&sel.ei!==undefined&&take.ev[sel.ei]?take.ev[sel.ei].a:sel&&sel.rest?sel.t:sel&&sel.bar!==undefined?sel.bar*m.bar:0;
+    if(from===undefined)from=sel&&sel.ei!==undefined&&take.ev[sel.ei]?take.ev[sel.ei].a:sel&&sel.rest?sel.t:sel&&barOf(sel)!==null?(sel.ct??barOf(sel)*m.bar):0;
     const out=ctx.createGain(),cmp=ctx.createDynamicsCompressor();const po=ctx.createGain(),co=ctx.createGain();po.gain.value=pOn()?volG('pvol'):0;co.gain.value=volG('cvol');po.connect(out);co.connect(out);out.connect(cmp).connect(ctx.destination);
     const t0=ctx.currentTime+.12,ev=(src==='chords'?chordEv():perf()).filter(x=>x.a+x.d>from).sort((a,b)=>a.a-b.a),wr=take.ev.map((x,ei)=>({...x,ei}));
     let i=0,cb=Math.floor(from/m.bar),ck=0;const at=x=>t0+(x-from)*tk;
@@ -2230,6 +2277,8 @@ const REC=(()=>{
     clearPos();syncPlay();
   }
   function syncPlay(){const a=pb&&pb.src;$('#scPlay').textContent=t(a==='notes'?'pStop':'pPlay');$('#scPlay').classList.toggle('pri',a!=='notes');$('#scPlayC').textContent=t(a==='chords'?'pStop':'pPlayC');$('#scPiano').setAttribute('aria-pressed',pOn());$('#scClick').setAttribute('aria-pressed',!!R().pclick);$('#scVol').value=R().pvol??80;$('#scCvol').value=R().cvol??80}
+  /* jump to the selected place and play on from there */
+  function seek(){const k=pb?pb.src:lastSrc;stopPlay();play(undefined,k)}
   function rePlay(){if(pb){const x=posNow(),k=pb.src;stopPlay();play(x,k)}}
 
   /* ---------- editing ---------- */
@@ -2249,7 +2298,7 @@ const REC=(()=>{
     setPn(fn(l,b<=tol?l.filter(y=>y.n===n&&Math.abs(y.a-x.a)<=b+3):[]));
   }
   /* ---------- bars ---------- */
-  const barOf=q=>{if(!take||!q)return null;const m=mt(take),x=q.bar!==undefined?q.bar*m.bar:q.rest?q.t:q.ei!==undefined&&take.ev[q.ei]?take.ev[q.ei].a:q.ch!==undefined&&take.ch[q.ch]?take.ch[q.ch].t:null;return x===null?null:Math.floor(x/m.bar)};
+  const barOf=q=>{if(!take||!q)return null;const m=mt(take),x=q.ct!==undefined?q.ct:q.bar!==undefined?q.bar*m.bar:q.rest?q.t:q.ei!==undefined&&take.ev[q.ei]?take.ev[q.ei].a:q.ch!==undefined&&take.ch[q.ch]?take.ch[q.ch].t:null;return x===null?null:Math.floor(x/m.bar)};
   /* cut [p,q) out of a note list (q>p), or open a gap of `gap` ticks at p; a note across the cut keeps its remaining part */
   function cutNotes(l,p,q,gap,min){
     const o=[];
@@ -2259,19 +2308,27 @@ const REC=(()=>{
       else{if(x.a<p&&!(gap===0&&e>q))o.push(mk(x.a,p-x.a));else if(x.a<p)o.push(mk(x.a,x.d+sh));if(e-q>=min&&!(x.a<p&&gap===0))o.push(mk(q+sh,e-q))}}
     return o;
   }
+  /* make sure the name in effect at bar line T is still `was`, whatever was changed before it */
+  function setEff(T,was){
+    const c=chordAt(T);if(c&&c.t===T)return;
+    if(!was){if(c)c.till=T;return}
+    if(c&&c.full===was.full){if(was.till)c.till=was.till;return}
+    const n={...was,t:T};delete n.dx;delete n.dy;take.ch.push(n);take.ch.sort((a,b)=>a.t-b.t);if(c)delete c.till;
+  }
   function reBar(b,ins){
     if(!take||b===null||b<0||b>=take.bars)return;if(!ins&&take.bars<2){toast(t('lastBar'));return}
     snapshot();stopPlay();
     const m=mt(take),p=ins?(b+1)*m.bar:b*m.bar,q=ins?p:p+m.bar,gap=ins?m.bar:0,sh=gap-(q-p),nb=m.bar/m.beat;
     /* the chord heard at the start of the following bar must still be written there */
-    const at=chordAt(q),nx=(ins?b+1:b+1)<take.bars;
+    const a0=chordAt(q),mv=x=>x>p?x+sh:x,at=a0&&{...a0,...(a0.till?{till:mv(a0.till)}:{})},nx=b+1<take.bars;
     take.ev=cutNotes(take.ev,p,q,gap,12).sort((x,y)=>x.a-y.a||x.st-y.st);if(take.pn)setPn(cutNotes(unpack(take),p,q,gap,6));
-    const ch=take.ch.filter(c=>c.t<p||c.t>=q).map(c=>c.t>=q?{...c,t:c.t+sh}:c);
+    const ch=take.ch.filter(c=>c.t<p||c.t>=q).map(c=>({...c,t:c.t>=q?c.t+sh:c.t,...(c.till?{till:mv(c.till)}:{})}));
     if(ins)ch.push(NOCH(p));
-    if(nx&&at&&!ch.some(c=>c.t===q+sh))ch.push({...at,t:q+sh,dx:0,dy:0});
-    ch.sort((x,y)=>x.t-y.t);take.ch=ch.filter((c,i)=>!i||c.full!==ch[i-1].full);
+    take.ch=ch.sort((x,y)=>x.t-y.t);if(nx)setEff(q+sh,at);
+    take.ch=take.ch.filter((c,i,a)=>!i||c.full!==a[i-1].full||a[i-1].till||c.till);
     take.trip=take.trip.filter(i=>i*m.beat<p||i*m.beat>=q).map(i=>i*m.beat>=q?i+sh/m.beat:i);
     const sec=[];for(const x of take.sec||[]){if(ins)sec.push(x.b>b?{...x,b:x.b+1}:x);else if(x.b<b)sec.push(x);else if(x.b>b)sec.push({...x,b:x.b-1});else if(nx&&!(take.sec||[]).some(y=>y.b===b+1))sec.push(x)}
+    take.br=(take.br||[]).filter(x=>ins||x!==b||b>0).map(x=>ins?(x>b?x+1:x):(x>=b?x-1:x)).filter((x,i,a)=>a.indexOf(x)===i);
     take.sec=sec;take.bars+=ins?1:-1;
     if(!take.imp)reCh();
     sel=ins?{bar:b+1}:null;changed2();
@@ -2285,7 +2342,7 @@ const REC=(()=>{
       snapshot();take.sec=(take.sec||[]).filter(x=>x.b!==b);if(v)take.sec.push({b,s:v});take.sec.sort((x,y)=>x.b-y.b);sel=null;changed2()});
   }
   function barMenu(b,x,y){
-    const M=$('#barMenu');M.innerHTML=`<b>${esc(t('barN').replace('{n}',b+1))}</b>`+[['ins','barIns'],['sec',secAt(b)?'secEdit':'secAdd'],['del','barDel']].map(([k,l])=>`<button data-k="${k}">${esc(t(l))}</button>`).join('');
+    const M=$('#barMenu');M.innerHTML=`<b>${esc(t('barN').replace('{n}',b+1))}</b>`+[['play','barPlay'],['br',brk(b)?'barNoBr':'barBr'],['ins','barIns'],['sec',secAt(b)?'secEdit':'secAdd'],['del','barDel']].map(([k,l])=>`<button data-k="${k}">${esc(t(l))}</button>`).join('');
     M.dataset.b=b;M.hidden=false;M.style.left=Math.max(8,Math.min(innerWidth-M.offsetWidth-8,x))+'px';M.style.top=Math.max(8,Math.min(innerHeight-M.offsetHeight-8,y))+'px';
   }
   const closeMenu=()=>{$('#barMenu').hidden=true};
@@ -2330,7 +2387,7 @@ const REC=(()=>{
   }
   function doUndo(){if(!undo.length)return;take=JSON.parse(undo.pop());sel=null;changed2()}
   function syncTools(){
-    const on=!!sel&&sel.ch===undefined&&sel.bar===undefined,nv=VW()==='notes';
+    const on=!!sel&&(sel.ei!==undefined||!!sel.rest),nv=VW()==='notes';
     $('#scTools').classList.add('on');
     for(const id of['scUp','scDown','scShort','scLong','scDel']){$('#'+id).hidden=!nv;$('#'+id).disabled=!on||!!sel.rest}
     $('#scUndo').disabled=!undo.length;syncPlay();
@@ -2348,19 +2405,34 @@ const REC=(()=>{
     inp.className='chedit';inp.value=was;inp.placeholder=ph;inp.maxLength=max;
     inp.style.left=Math.max(8,Math.min(innerWidth-170,r.left+r.width/2-80))+'px';inp.style.top=Math.max(8,r.top-6)+'px';
     document.body.appendChild(inp);inp.focus();inp.select();editing=inp;
-    const done=ok=>{if(editing!==inp)return;const v=inp.value;closeEdit();cb(ok?v:null)};
-    inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.isComposing)return;if(ev.key==='Enter')done(true);else if(ev.key==='Escape')done(false)});
+    const done=(ok,stay)=>{if(editing!==inp)return;const v=inp.value;closeEdit();cb(ok?v:null,stay)};
+    inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.isComposing)return;if(ev.key==='Enter'){ev.preventDefault();done(true,true)}else if(ev.key==='Escape')done(false,true)});
     inp.addEventListener('blur',()=>done(true));
   }
+  const normName=v=>v.normalize('NFKC').trim().replace(/#/g,'♯').replace(/^[a-g]/,x=>x.toUpperCase()).replace(/\s*(?:\/|on)\s*([A-Ga-g][♯♭b]?)$/,(_,x)=>'/'+x[0].toUpperCase()+x.slice(1)).replace(/(^[A-G]|\/[A-G])b/g,'$1♭').replace(/b(?=\d)/g,'♭');
+  /* tt: place of the name (chart: its cell). After Enter the place stays marked; Enter again goes on to the next one */
   function editChord(ci,tt,anchor){
-    const car=ci<0&&tt%mt(take).bar===0?chordAt(tt):null,was=ci>=0?take.ch[ci].full:car?car.full:'';
-    ask(anchor.getBoundingClientRect(),was,'C, Am7, G/B …',40,v=>{
-      v=v===null?was:v.normalize('NFKC').trim().replace(/#/g,'♯').replace(/^[a-g]/,x=>x.toUpperCase()).replace(/\/([a-g])/,(_,x)=>'/'+x.toUpperCase()).replace(/(^[A-G]|\/[A-G])b/g,'$1♭').replace(/b(?=\d)/g,'♭');
-      if(v===was||(ci<0&&!v)){sel=null;render();syncTools();return}
+    const m=mt(take),B0=Math.floor(tt/m.bar)*m.bar,T=B0+m.bar,car=ci<0&&tt===B0?chordAt(tt):null,was=ci>=0?take.ch[ci].full:car?car.full:'';
+    const mark=stay=>{const i=take.ch.findIndex(c=>c.t===tt);sel=stay?{ct:tt,...(i>=0?{ch:i}:{})}:null};
+    ask(anchor.getBoundingClientRect(),was,'C, Am7, G/B …',40,(v,stay)=>{
+      v=v===null?was:v.trim();if(v!==was)v=normName(v);
+      const nc=/^n\.?c\.?$/i.test(v),c=v&&!nc?respell(v):null;
+      if(v===was||(ci<0&&!v&&!car)||(c&&c.full===was)){mark(stay);render();syncTools();return}
       snapshot();take.chEd=true;
-      if(ci>=0){if(!v)take.ch.splice(ci,1);else{delete take.ch[ci].id;delete take.ch[ci].nc;Object.assign(take.ch[ci],parseChord(v))}}
-      else if(v){take.ch.push({t:tt,...parseChord(v)});take.ch.sort((a,b)=>a.t-b.t)}
-      sel=null;changed2()});
+      /* only this bar changes: what the next bar showed is written out there, and an empty next bar stays empty */
+      const nx=T<take.bars*m.bar,w0=nx?chordAt(T):null,w=w0&&{...w0},o=ci>=0?take.ch[ci]:null;
+      if(v){const n=nc?NOCH(0):c;delete n.t;if(o){delete o.id;delete o.nc;delete o.till;Object.assign(o,n)}else{take.ch.push({...n,t:tt});take.ch.sort((a,b)=>a.t-b.t)}}
+      else{if(o)take.ch.splice(ci,1);if(!o||m.slotAt(o.t-B0)===0){const q=chordAt(B0);if(q&&q.t<B0)q.till=B0}}
+      if(nx)setEff(T,w);
+      mark(stay);changed2()});
+  }
+  function nextChord(){
+    if(!sel||sel.ct===undefined)return;const m=mt(take);let to=null;
+    if(VW()==='chart'){for(const r of chartRows())r.slots.forEach((z,i)=>{const t=r.b*m.bar+z.o;if(!to&&t>sel.ct&&(!i||(z.c&&!z.same)))to={ci:z.ci,t,q:`.cslot[data-bar="${r.b}"][data-slot="${i}"]`}})}
+    else{const i=take.ch.findIndex(c=>c.t>sel.ct);if(i>=0)to={ci:i,t:take.ch[i].t,q:`.cs[data-ci="${i}"]`}}
+    if(!to)return;
+    sel={ct:to.t,...(to.ci>=0?{ch:to.ci}:{})};render();syncTools();
+    const el=document.querySelector('#scorePaper '+to.q);if(!el)return;el.scrollIntoView({block:'nearest'});editChord(to.ci,to.t,el);
   }
   function closeEdit(){if(editing){const e=editing;editing=null;e.remove()}}
   function parseChord(v){const mt=v.match(/^([A-G][♯♭]?)(.*?)(?:\/([A-G][♯♭]?))?$/);return mt?{full:v,root:mt[1],q:mt[2],sl:mt[3]?'/'+mt[3]:'',sp:null}:{full:v,root:'',q:v,sl:'',sp:null}}
@@ -2411,7 +2483,7 @@ const REC=(()=>{
     for(const st of[0,1]){const by=new Map();for(const it of IT[st])if(it.tup){const b=Math.floor(it.t/m.beat);(by.get(b)||by.set(b,[]).get(b)).push(it)}for(const a of by.values()){a[0].tupStart=true;a[a.length-1].tupStop=true}}
     let x=`<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0"><work><work-title>${xmlEsc(take.title||t('untitled'))}</work-title></work><identification><encoding><software>PianoChordLens</software></encoding></identification><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">`;
     for(let b=0;b<take.bars;b++){
-      x+=`<measure number="${b+1}">`;
+      x+=`<measure number="${b+1}">`;if(brk(b-1))x+='<print new-system="yes"/>';
       if(b===0){
         x+=`<attributes><divisions>${TPQ}</divisions><key><fifths>${sig}</fifths><mode>${k&&k.minor?'minor':'major'}</mode></key><time><beats>${m.n}</beats><beat-type>${m.d}</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>`;
         x+=`<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit>${m.comp?'<beat-unit-dot/>':''}<per-minute>${take.bpm}</per-minute></metronome></direction-type><sound tempo="${m.comp?take.bpm*1.5:take.bpm}"/></direction>`;
@@ -2481,7 +2553,7 @@ const REC=(()=>{
     $('#recDlg').hidden=false;
   }
   function closeDlg(){$('#recDlg').hidden=true}
-  function openScore(){if(!take)return;ensureEv(take);stopPlay();$('#scPdf').hidden=!(DESK&&DESK.savePdf);closeDlg();$('#score').hidden=false;document.body.classList.add('scoring');seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render();syncTools()}
+  function openScore(){if(!take)return;ensureEv(take);syncNt();stopPlay();$('#scPdf').hidden=!(DESK&&DESK.savePdf);closeDlg();$('#score').hidden=false;document.body.classList.add('scoring');seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render();syncTools()}
   function closeScore(){stopPlay();closeEdit();closeMenu();$('#score').hidden=true;document.body.classList.remove('scoring');sel=null}
   function setR(k,v){S.rec={...S.rec,[k]:v};save();openDlg()}
   function wire(){
@@ -2517,7 +2589,7 @@ const REC=(()=>{
     $('#scSec').addEventListener('click',()=>editSec(barOf(sel)));
     $('#liveB').addEventListener('click',()=>{S.live=!S.live;save();liveInit();syncLive()});
     $('#liveVol').addEventListener('input',ev=>setVol('pvol',+ev.target.value,pb&&pb.po));
-    addEventListener('pointerdown',()=>{if(liveOK()&&(!ctx||ctx.state!=='running'))liveInit()},true);
+    addEventListener('pointerdown',()=>{if(liveOK()&&(!lctx||lctx.state!=='running'))liveInit()},true);
     $('#scSpeed').addEventListener('change',ev=>{rePlay();ev.target.blur()});
     $('#scVol').addEventListener('input',ev=>setVol('pvol',+ev.target.value,pb&&pb.po));
     $('#scCvol').addEventListener('input',ev=>setVol('cvol',+ev.target.value,pb&&pb.co));
@@ -2532,29 +2604,36 @@ const REC=(()=>{
     $('#scUp').addEventListener('click',()=>op('pitch',1));$('#scDown').addEventListener('click',()=>op('pitch',-1));
     $('#scShort').addEventListener('click',()=>op('len',-1));$('#scLong').addEventListener('click',()=>op('len',1));
     $('#scDel').addEventListener('click',()=>op('del'));$('#scUndo').addEventListener('click',doUndo);
-    $('#scorePaper').addEventListener('click',ev=>{
-      const tg=ev.target;if(performance.now()-dragT<250)return;
+    /* pressing elsewhere closes an open name field, which redraws the sheet under the pointer and loses the click:
+       then pick whatever is there once the button is up */
+    let late=null;
+    $('#scorePaper').addEventListener('pointerdown',ev=>{late=editing&&!ev.button?{clientX:ev.clientX,clientY:ev.clientY}:null},true);
+    addEventListener('pointerup',()=>{if(late)setTimeout(()=>{const l=late;late=null;if(l&&!$('#score').hidden)pick(l)},0)});
+    $('#scorePaper').addEventListener('click',ev=>{late=null;pick(ev)});
+    const pick=ev=>{
+      if(performance.now()-dragT<250||!take)return;
+      const tg=(ev.isTrusted===false?ev.target:document.elementFromPoint(ev.clientX,ev.clientY))||ev.target;if(!tg||!tg.closest('#scorePaper'))return;
       const sc=tg.closest('.sec,.csec');if(sc){editSec(+sc.dataset.b);return}
-      if(tg.dataset.ci!==undefined&&tg.classList.contains('cs')){const ci=+tg.dataset.ci;sel={ch:ci};render();syncTools();editChord(ci,0,document.querySelector(`#scorePaper .cs[data-ci="${ci}"]`)||tg);return}
+      if(tg.dataset.ci!==undefined&&tg.classList.contains('cs')){const ci=+tg.dataset.ci;sel={ch:ci,ct:take.ch[ci].t};render();syncTools();editChord(ci,take.ch[ci].t,document.querySelector(`#scorePaper .cs[data-ci="${ci}"]`)||tg);return}
       const slot=tg.closest('.cslot');
-      if(slot){const m=mt(take),tt=+slot.dataset.bar*m.bar+ +slot.dataset.o;editChord(slot.dataset.ci!==undefined?+slot.dataset.ci:-1,tt,slot);return}
-      if(tg.dataset.ei!==undefined){sel={ei:+tg.dataset.ei,n:+tg.dataset.n};render();syncTools();return}
-      if(tg.dataset.rst!==undefined){sel={rest:true,st:+tg.dataset.rst,t:+tg.dataset.rt,v:+tg.dataset.rv};render();syncTools();return}
+      if(slot){const m=mt(take),tt=+slot.dataset.bar*m.bar+ +slot.dataset.o;if(pb){sel={ct:tt};render();syncTools();seek();return}editChord(slot.dataset.ci!==undefined?+slot.dataset.ci:-1,tt,slot);return}
+      if(tg.dataset.ei!==undefined){sel={ei:+tg.dataset.ei,n:+tg.dataset.n};render();syncTools();if(pb)seek();return}
+      if(tg.dataset.rst!==undefined){sel={rest:true,st:+tg.dataset.rst,t:+tg.dataset.rt,v:+tg.dataset.rv};render();syncTools();if(pb)seek();return}
       const b=barAt(ev);
-      if(b!==null&&!(sel&&sel.bar===b)){sel={bar:b};render();syncTools();return}
+      if(b!==null&&(pb||!(sel&&sel.bar===b))){sel={bar:b};render();syncTools();if(pb)seek();return}
       if(sel){sel=null;render();syncTools()}
-    });
+    };
     const barAt=ev=>{const e=document.elementsFromPoint(ev.clientX,ev.clientY).find(x=>x.matches('#scorePaper .bh,#scorePaper .cbar'));return e?+e.dataset.b:null};
     $('#scorePaper').addEventListener('contextmenu',ev=>{
       const b=barAt(ev);if(b===null)return;ev.preventDefault();closeEdit();sel={bar:b};render();syncTools();barMenu(b,ev.clientX,ev.clientY)});
-    $('#barMenu').addEventListener('click',ev=>{const k=ev.target.dataset.k,b=+$('#barMenu').dataset.b;if(!k)return;closeMenu();k==='sec'?editSec(b):reBar(b,k==='ins')});
+    $('#barMenu').addEventListener('click',ev=>{const k=ev.target.dataset.k,b=+$('#barMenu').dataset.b;if(!k)return;closeMenu();if(k==='sec')editSec(b);else if(k==='play')seek();else if(k==='br'){snapshot();take.br=brk(b)?take.br.filter(x=>x!==b):[...(take.br||[]),b];changed2()}else reBar(b,k==='ins')});
     $('#barMenu').addEventListener('contextmenu',ev=>ev.preventDefault());
     addEventListener('pointerdown',ev=>{if(!$('#barMenu').hidden&&!ev.target.closest('#barMenu'))closeMenu()},true);
     $('.scwrap').addEventListener('scroll',closeMenu);addEventListener('resize',closeMenu);
     /* drag a chord name; close to its own place it snaps back. Only the drawing moves, not the time */
     let dg=null,dragT=-1e9;
     $('#scorePaper').addEventListener('pointerdown',ev=>{
-      const el=ev.target.closest('.cs');if(!el||ev.button||!take)return;const sv=el.closest('svg'),c=take.ch[+el.dataset.ci];if(!c)return;
+      const el=ev.target.closest('.cs');if(!el||ev.button||!take||editing)return;const sv=el.closest('svg'),c=take.ch[+el.dataset.ci];if(!c)return;
       dg={el,c,k:sv.viewBox.baseVal.width/sv.getBoundingClientRect().width,px:ev.clientX,py:ev.clientY,x:+el.getAttribute('x')-(c.dx||0),y:+el.getAttribute('y')-(c.dy||0),dx:c.dx||0,dy:c.dy||0,on:false};
       try{el.setPointerCapture(ev.pointerId)}catch(e){}});
     $('#scorePaper').addEventListener('pointermove',ev=>{
@@ -2573,6 +2652,7 @@ const REC=(()=>{
       if(!$('#barMenu').hidden&&ev.key==='Escape'){closeMenu();return}
       const mod=ev.ctrlKey||ev.metaKey;
       if(mod&&ev.key.toLowerCase()==='z'){ev.preventDefault();doUndo();return}
+      if(ev.key==='Enter'&&sel&&sel.ct!==undefined&&!(ev.target.closest&&ev.target.closest('button'))){ev.preventDefault();if(!ev.repeat)nextChord();return}
       if(ev.key===' '){ev.preventDefault();if(!ev.repeat)pb?stopPlay():play();return}
       if(ev.key==='Escape'){if(pb)stopPlay();else if(sel){sel=null;render();syncTools()}else closeScore();return}
       if(!sel||(ev.target.type==='range'&&ev.key.startsWith('Arrow')))return;
@@ -2584,7 +2664,7 @@ const REC=(()=>{
       else if(ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();op('del')}
     });
   }
-  function syncLive(){$('#liveB').setAttribute('aria-checked',!!S.live);$('#liveVR').hidden=!S.live;$('#liveVol').value=R().pvol??80}
+  function syncLive(){$('#liveB').setAttribute('aria-pressed',!!S.live);$('#liveW').hidden=!isPro();$('#liveVol').hidden=!S.live;$('#liveVol').value=R().pvol??80}
   wire();wireImp();
   return{
     midi(c,d1,d2,ts){
@@ -2596,7 +2676,7 @@ const REC=(()=>{
     key(n,on){on?liveOn(n,80):liveOff(n,true);const ts=performance.now();if(rs){on?noteOn(n,80,ts):noteOff(n,ts)}},
     active:()=>!!rs,
     lang(){liveInit();syncLive();if(!$('#score').hidden){seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render()}if(!$('#recDlg').hidden)openDlg();if(!$('#impDlg').hidden)drawImp()},
-    _test:{CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];sel=null;openScore()},chordTones,voicing,chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render()}},
+    _test:{CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];sel=null;openScore()},chordTones,voicing,respell,liveOn,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render()}},
   };
 })();
 if(window.__PCL_TEST)window.__rec=REC._test;
