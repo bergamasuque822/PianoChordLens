@@ -1644,25 +1644,27 @@ const REC=(()=>{
     const sp=d=>16+20*Math.sqrt(d/48);
     for(const B of bars){
       const cs=[...B.cols.values()].sort((a,b)=>a.t-b.t),be=B.s+B.m.bar;
-      cs.forEach((c,i)=>{const nt=i+1<cs.length?cs[i+1].t:be;c.pre=c.acc*11;c.w=c.pre+Math.max(sp(nt-c.t),NHW+6)+c.dot*6+c.sec*NHW});
-      B.cs=cs;B.nat=12+cs.reduce((s,c)=>s+c.w,0)+4;
+      cs.forEach((c,i)=>{const nt=i+1<cs.length?cs[i+1].t:be;c.pre=c.acc*11;c.w=c.pre+Math.max(sp(nt-c.t),NHW+6)+c.dot*6+c.sec*NHW;c.min=c.pre+NHW+3+c.dot*6+c.sec*NHW});
+      B.cs=cs;B.nat=12+cs.reduce((s,c)=>s+c.w,0)+4;B.min=12+cs.reduce((s,c)=>s+c.min,0)+4;
+      B.lab=take.ch.reduce((s,c)=>c.t>=B.s&&c.t<be?s+secW(c.full)*1.2+7:s,8);
     }
     /* systems */
     /* width of the key / time signature in front of a bar: at the start of a line (with the clefs) or in the middle of it */
     const acW=B=>(Math.abs(B.sig)||B.nn)*10,hdr=(B,first)=>40+acW(B)+(first||B.tc?30+B.tw:8),mid=B=>(B.kc?acW(B)+8:0)+(B.tc?30+B.tw:0);
-    /* four bars to a line; a crowded line is halved. Lines broken by hand start a new count */
-    const sys=[],TIGHT=.72,put=a=>{
-      const w=hdr(a[0],!a[0].b)+a.slice(1).reduce((s,B)=>s+mid(B),0)+TIGHT*a.reduce((s,B)=>s+B.nat,0);
+    /* Four bars to a line. Only the empty space between notes gives way, never the notes and accidentals themselves; a line is
+       halved only when that space is nearly used up (or its chord names would collide). Lines broken by hand start a new count */
+    const sys=[],TIGHT=.1,put=a=>{
+      const w=hdr(a[0],!a[0].b)+a.slice(1).reduce((s,B)=>s+mid(B),0)+a.reduce((s,B)=>s+Math.max(B.min+TIGHT*(B.nat-B.min),B.lab),0);
       if(a.length>1&&w>W){const h=Math.ceil(a.length/2);put(a.slice(0,h));put(a.slice(h))}else sys.push(a)};
     let run=[];bars.forEach((B,i)=>{run.push(B);if(run.length===4||i===bars.length-1||brk('br',B.b)){put(run);run=[]}});
     const geo=new Map(),out=[],sysH=[];
     sys.forEach((bs,si)=>{
       const first=si===0,B0=bs[0],h=hdr(B0,first),nat=bs.reduce((s,B)=>s+B.nat,0),last=si===sys.length-1,av=W-h-bs.slice(1).reduce((s,B)=>s+mid(B),0);
-      const f=last&&bs.length<4?Math.min(av/nat,Math.max(1,av*bs.length/4/nat)):av/nat;   // only the end of the piece may stay short
+      const mn=bs.reduce((s,B)=>s+B.min,0),f=((last&&bs.length<4?Math.min(av,Math.max(nat,av*bs.length/4)):av)-mn)/(nat-mn),wd=c=>c.min+(c.w-c.min)*f;   // only the end of the piece may stay short
       let x=h;const parts=[],over=[];let minY=-30,maxY=YB+70;
       for(const B of bs){
-        B.x=x;B.ld=B===B0?0:mid(B);B.w=B.nat*f+B.ld;let cx=x+B.ld+12*f;
-        for(const c of B.cs){c.x=cx+c.pre*f;cx+=c.w*f}
+        B.x=x;B.ld=B===B0?0:mid(B);B.w=B.min+(B.nat-B.min)*f+B.ld;let cx=x+B.ld+12;
+        for(const c of B.cs){c.x=cx+c.pre;cx+=wd(c)}
         x+=B.w;
       }
       const right=x;
@@ -1758,9 +1760,9 @@ const REC=(()=>{
         /* chord symbols */
         const bs0=B.s,bl=B.m.bar;
         take.ch.forEach((c,ci)=>{if(c.t<bs0||c.t>=bs0+bl)return;
-          const cs=B.cs;let x=B.x+B.ld+12*f;
+          const cs=B.cs;let x=B.x+B.ld+12;
           const ex=cs.find(q=>q.t===c.t);
-          if(ex)x=ex.x;else{const pv=[...cs].reverse().find(q=>q.t<c.t),nx=cs.find(q=>q.t>c.t);const x0=pv?pv.x:B.x+B.ld+12*f,t0=pv?pv.t:bs0,x1=nx?nx.x:B.x+B.w,t1=nx?nx.t:bs0+bl;x=x0+(x1-x0)*(c.t-t0)/((t1-t0)||1)}
+          if(ex)x=ex.x;else{const pv=[...cs].reverse().find(q=>q.t<c.t),nx=cs.find(q=>q.t>c.t);const x0=pv?pv.x:B.x+B.ld+12,t0=pv?pv.t:bs0,x1=nx?nx.x:B.x+B.w,t1=nx?nx.t:bs0+bl;x=x0+(x1-x0)*(c.t-t0)/((t1-t0)||1)}
           over.push({x,ci,c});
         });
       }
