@@ -1150,6 +1150,7 @@ function onMsg(ev){
     if(!pedal){let ch=false;for(const n of[...midiN])if(!phys.has(n)){midiN.delete(n);ch=true}if(ch)changed(false)}
   }else if(c===0xb0&&(d1===123||d1===120)){midiN.clear();phys.clear();changed(false)}
 }
+function dropMidi(){midiN.clear();phys.clear();pedal=false;REC.release();changed(false)}
 function refreshInputs(){
   const sel=$('#input');
   if(!access){sel.innerHTML=`<option value="all">${esc(t('all'))}</option>`;return}
@@ -1163,7 +1164,7 @@ function refreshInputs(){
 function midiStatus(){if(midiState==='unsup')setStatus(false,t('unsup'));else if(midiState==='denied')setStatus(false,t('denied'));else refreshInputs()}
 async function initMIDI(){
   if(!navigator.requestMIDIAccess){midiState='unsup';midiStatus();return}
-  try{access=await navigator.requestMIDIAccess();midiState='ok';access.onstatechange=refreshInputs;refreshInputs()}
+  try{access=await navigator.requestMIDIAccess();midiState='ok';access.onstatechange=ev=>{refreshInputs();/* unplugged while keys are down: no note-off will come */if(ev.port&&ev.port.type==='input'&&ev.port.state==='disconnected'&&(midiN.size||phys.size||pedal))dropMidi()};refreshInputs()}
   catch(e){midiState='denied';midiStatus()}
 }
 
@@ -1282,7 +1283,7 @@ $('#ovFg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
 $('#ovSize').addEventListener('input',ev=>{S.ov.size=+ev.target.value;$('#ovSizeV').textContent=S.ov.size+'%';applyOv();save()});
 $('#ovKb').addEventListener('click',()=>{S.ov={...S.ov,kb:!S.ov.kb};save();syncUI()});
 $('#ovSt').addEventListener('click',()=>{S.ov={...S.ov,st:S.ov.st===false};save();syncUI();staffEl._side=null;render(true)});
-$('#input').addEventListener('change',ev=>{S.input=ev.target.value;save();midiN.clear();phys.clear();changed(false);refreshInputs()});
+$('#input').addEventListener('change',ev=>{S.input=ev.target.value;save();dropMidi();refreshInputs()});
 $('#clrK').addEventListener('click',()=>{if(!clickN.size)return;for(const n of clickN)noteOffKey(n);clickN.clear();REC.hush();changed(false)});
 $('#openSet').addEventListener('click',()=>document.body.classList.add('open'));
 $('#closeSet').addEventListener('click',()=>document.body.classList.remove('open'));
@@ -1638,7 +1639,7 @@ const REC=(()=>{
     const geo=new Map(),out=[];
     sys.forEach((bs,si)=>{
       const first=si===0,h=hdr(first),nat=bs.reduce((s,B)=>s+B.nat,0),last=si===sys.length-1;
-      const f=last&&nat<(W-h)*.65?1:(W-h)/nat;
+      const f=(last||brk(bs[bs.length-1].b))&&nat<(W-h)*.65?1:(W-h)/nat;   // a short line (the last one, or before a line break) keeps its natural width
       let x=h;const parts=[],over=[];let minY=-30,maxY=YB+70;
       for(const B of bs){
         B.x=x;B.w=B.nat*f;let cx=x+12*f;
@@ -2310,7 +2311,9 @@ const REC=(()=>{
   }
   /* make sure the name in effect at bar line T is still `was`, whatever was changed before it */
   function setEff(T,was){
-    const c=chordAt(T);if(c&&c.t===T)return;
+    const c=chordAt(T),m=mt(take);if(c&&c.t===T)return;
+    /* that bar already shows a name of its own in its first cell (it starts a little late): leave it as it is */
+    if(take.ch.some(x=>x.t>T&&x.t<T+m.bar&&m.slotAt(x.t-T)===0)){if(c)c.till=T;return}
     if(!was){if(c)c.till=T;return}
     if(c&&c.full===was.full){if(was.till)c.till=was.till;return}
     const n={...was,t:T};delete n.dx;delete n.dy;take.ch.push(n);take.ch.sort((a,b)=>a.t-b.t);if(c)delete c.till;
@@ -2673,6 +2676,8 @@ const REC=(()=>{
       if(c===0x90&&d2>0&&!editing)addPitch(d1+(E().transpose||0));
     },
     hush,
+    /* the MIDI side went silent (unplugged, input changed): end every held note */
+    release(){hush();if(rs){rs.pedal=false;rs.ped.clear();for(const n of[...rs.open.keys()])noteOff(n,performance.now())}},
     key(n,on){on?liveOn(n,80):liveOff(n,true);const ts=performance.now();if(rs){on?noteOn(n,80,ts):noteOff(n,ts)}},
     active:()=>!!rs,
     lang(){liveInit();syncLive();if(!$('#score').hidden){seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render()}if(!$('#recDlg').hidden)openDlg();if(!$('#impDlg').hidden)drawImp()},
