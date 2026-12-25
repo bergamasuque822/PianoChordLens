@@ -337,9 +337,10 @@ body.recording .st,body.recording #keyOut{display:none}
 #scTitle{font:300 18px Jost,var(--jp);border:0;border-bottom:1px solid var(--bd);background:none;color:var(--ink);width:220px;padding:4px 2px;outline:none}
 #scMeta{font-size:12px;color:var(--mut);white-space:pre}
 #scTools{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+#recDlg .vol{margin:0;font-size:12px;color:var(--mut)}#recDlg .vol input{flex:1;width:auto}
 #scSpeed{font:400 13px Inter,var(--jp);border:1px solid var(--bd);border-radius:16px;background:var(--bg);color:var(--ink);min-height:32px;padding:0 8px}#scPlay{min-width:84px}#scClick[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.vr{width:1px;height:20px;background:var(--line);margin:0 6px}
 svg.sys .pl{fill:#cf6a32}.cslot.pl{background:#f6e3d8}
-.vol{display:flex;align-items:center;gap:6px;color:var(--mut);margin-left:4px}#scVol{width:110px;accent-color:var(--acc)}
+.vol{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 6px}#scVol,#scCvol{width:90px;accent-color:var(--acc)}
 #scTools.on{display:flex}#scTools .btn{min-height:32px}#scTools .btn:disabled{opacity:.35;cursor:default}
 #scTools .note{margin-left:8px}
 .scwrap{flex:1;overflow:auto;padding:24px 16px}
@@ -380,7 +381,7 @@ svg.sys .hit{fill:transparent;stroke:none;cursor:pointer}
   <div class="row" id="rGrRow"><div class="lb"><span data-i="rGrL"></span><select id="rGr" class="sp"></select></div><p class="note" data-i="rGrN"></p></div>
   <div class="row"><div class="lb"><span data-i="rGridL"></span></div><div class="seg" id="rGrid"></div></div>
   <div class="row" id="rTripRow"><div class="lb"><span data-i="rTripL"></span><button class="sw sp" role="switch" id="rTrip"></button></div></div>
-  <div class="row"><div class="lb"><span data-i="rClickL"></span><button class="sw sp" role="switch" id="rClick"></button></div></div>
+  <div class="row"><div class="lb"><span data-i="rClickL"></span><button class="sw sp" role="switch" id="rClick"></button></div><label class="vol rv"><span data-i="volL"></span><input type="range" id="rCvol" min="0" max="100"></label></div>
   <div class="row"><div class="lb"><span data-i="rCiL"></span></div><div class="seg" id="rCi"></div></div>
   <p class="note" data-i="rNote"></p>
   <div class="row" id="rTakesRow"><div class="lb"><span data-i="rTakesL"></span></div><div id="rTakes"></div></div>
@@ -395,7 +396,8 @@ svg.sys .hit{fill:transparent;stroke:none;cursor:pointer}
   </div>
   <div id="scTools">
     <button class="btn pri" id="scPlay"></button><select id="scSpeed" data-t="pSpeed"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option></select>
-    <button class="btn" id="scClick" aria-pressed="false" data-i="rClickL"></button><label class="vol" data-t="pVol"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><input type="range" id="scVol" min="0" max="100" data-t="pVol"></label><span class="vr"></span>
+    <label class="vol"><span data-i="pPiano"></span><input type="range" id="scVol" min="0" max="100"></label>
+    <button class="btn" id="scClick" aria-pressed="false" data-i="rClickL"></button><label class="vol" data-t="pCvol"><input type="range" id="scCvol" min="0" max="100" data-t="pCvol"></label><span class="vr"></span>
     <button class="btn" id="scUp" data-i="tUp"></button><button class="btn" id="scDown" data-i="tDown"></button>
     <button class="btn" id="scShort" data-i="tShort"></button><button class="btn" id="scLong" data-i="tLong"></button>
     <button class="btn" id="scDel" data-i="tDel"></button><button class="btn" id="scUndo" data-i="tUndo"></button>
@@ -448,7 +450,7 @@ const NTROWS=[
 /* ---------- settings ---------- */
 const DEFLAY={x:50,y:46,size:100,kbPos:'bottom',kbH:100,kx:2,ky:68,kw:96,stPos:'right',ss:100};
 const STORE='pianochordlens.v2';
-const DEF={lang:'ja',theme:'light',style:'jp',nt:{...PRESETS.jp},key:'',keyText:'',delay:120,cands:4,slash:true,tens:true,degree:true,transpose:0,sustain:false,showHist:true,holdLast:false,staff:'off',rec:{bpm:100,ts:'4/4',gr:null,grid:8,trip:false,click:true,ci:1,split:60,pclick:false,pvol:80},input:'all',edition:'pro',lay:{...DEFLAY},ov:{bg:'green',fg:'white',size:100,kb:false,st:true}};
+const DEF={lang:'ja',theme:'light',style:'jp',nt:{...PRESETS.jp},key:'',keyText:'',delay:120,cands:4,slash:true,tens:true,degree:true,transpose:0,sustain:false,showHist:true,holdLast:false,staff:'off',rec:{bpm:100,ts:'4/4',gr:null,grid:8,trip:false,click:true,ci:1,split:60,pclick:false,pvol:80,cvol:80},input:'all',edition:'pro',lay:{...DEFLAY},ov:{bg:'green',fg:'white',size:100,kb:false,st:true}};
 let S=structuredClone(DEF);
 function loadS(raw){
   try{const o=JSON.parse(raw||'{}');
@@ -470,14 +472,14 @@ const E=()=>EC;
 
 /* ---------- i18n ---------- */
 const TX={
- ja:{recB:'録音して譜面にする',recT:'録音して譜面にする',rBpmL:'テンポ（BPM）',rTsL:'拍子',rGridL:'音符の細かさ',g4:'4分音符',g8:'8分音符',g16:'16分音符',rTripL:'3連符も使う',rClickL:'クリック音',rCiL:'カウント',ci0:'なし',ci1:'1小節',ci2:'2小節',rNote:'クリックに合わせて弾くと、設定した細かさにそろえて譜面にします。真ん中のド（C4）から上はト音記号、下はヘ音記号に書きます。キーが未設定なら、演奏から推定します。スペースキーでも開始・停止できます。',rGo:'録音開始',rTakesL:'保存した譜面（新しい順に30件まで）',rCustom:'自由に設定',rGrL:'拍のまとまり',rGrN:'クリックの強弱と、譜面で音符をつなぐ単位になります。',barsU:'小節',delSure:'本当に削除',keyBad:'キーを読み取れませんでした。Am、変ホ長調、Es-Dur のように入力してください',noRoom:'次の音符があるため、これ以上長くできません',recEarly:'カウント中に弾いた音は譜面に入りません',saved:'保存しました',saveErr:'保存できませんでした',recCount:'カウント',recStop:'停止',recNone:'音が録音されませんでした',viewNotes:'譜面',viewChart:'コード譜',exPrint:'印刷',exText:'コード譜をコピー',retake:'録り直す',untitled:'無題',copiedT:'コピーしました',close:'閉じる',tUp:'↑ 半音上',tDown:'↓ 半音下',tShort:'← 短く',tLong:'→ 長く',tDel:'削除',tUndo:'元に戻す',pPlay:'▶ 再生',pStop:'■ 停止',pSpeed:'再生の速さ',pVol:'再生の音量',noAudio:'音を出せませんでした',scHelp:'スペースキーで再生・停止（音符を選ぶとそこから）。音符や休符をクリックして選択。↑↓で半音（Shift でオクターブ）、←→で長さ、Delete で削除。選択中に鍵盤を弾くと音を追加します。コード名はクリックすると文字で打ち替えられます（Enter で決定）。',scHelpC:'コード名や空いている場所をクリックすると、文字で入力できます（Enter で決定）。空欄にすると消えます。',key:'キー',keyPh:'Am・ニ長調・Es-Dur・auto',bad:'認識できません',autoL:'自動',est:'推定中…',settings:'設定',edition:'エディション',editionNote:'このブラウザ版は無料版です。キー設定・表記のカスタマイズ・レイアウト編集・ミニウィンドウ・配信オーバーレイなどは、デスクトップ版の Pro（¥2,000・買い切り）で使えます。',upgrade:'Pro 版について（¥2,000・買い切り）',lang:'言語',theme:'テーマ',light:'白',dark:'黒',system:'システム',
+ ja:{recB:'録音して譜面にする',recT:'録音して譜面にする',rBpmL:'テンポ（BPM）',rTsL:'拍子',rGridL:'音符の細かさ',g4:'4分音符',g8:'8分音符',g16:'16分音符',rTripL:'3連符も使う',rClickL:'クリック音',rCiL:'カウント',ci0:'なし',ci1:'1小節',ci2:'2小節',rNote:'クリックに合わせて弾くと、設定した細かさにそろえて譜面にします。真ん中のド（C4）から上はト音記号、下はヘ音記号に書きます。キーが未設定なら、演奏から推定します。スペースキーでも開始・停止できます。',rGo:'録音開始',rTakesL:'保存した譜面（新しい順に30件まで）',rCustom:'自由に設定',rGrL:'拍のまとまり',rGrN:'クリックの強弱と、譜面で音符をつなぐ単位になります。',barsU:'小節',delSure:'本当に削除',keyBad:'キーを読み取れませんでした。Am、変ホ長調、Es-Dur のように入力してください',noRoom:'次の音符があるため、これ以上長くできません',recEarly:'カウント中に弾いた音は譜面に入りません',saved:'保存しました',saveErr:'保存できませんでした',recCount:'カウント',recStop:'停止',recNone:'音が録音されませんでした',viewNotes:'譜面',viewChart:'コード譜',exPrint:'印刷',exText:'コード譜をコピー',retake:'録り直す',untitled:'無題',copiedT:'コピーしました',close:'閉じる',tUp:'↑ 半音上',tDown:'↓ 半音下',tShort:'← 短く',tLong:'→ 長く',tDel:'削除',tUndo:'元に戻す',pPlay:'▶ 再生',pStop:'■ 停止',pSpeed:'再生の速さ',pPiano:'ピアノ音',pCvol:'クリックの音量',volL:'音量',noAudio:'音を出せませんでした',scHelp:'スペースキーで再生・停止（音符を選ぶとそこから）。音符や休符をクリックして選択。↑↓で半音（Shift でオクターブ）、←→で長さ、Delete で削除。選択中に鍵盤を弾くと音を追加します。コード名はクリックすると文字で打ち替えられます（Enter で決定）。',scHelpC:'コード名や空いている場所をクリックすると、文字で入力できます（Enter で決定）。空欄にすると消えます。',key:'キー',keyPh:'Am・ニ長調・Es-Dur・auto',bad:'認識できません',autoL:'自動',est:'推定中…',settings:'設定',edition:'エディション',editionNote:'このブラウザ版は無料版です。キー設定・表記のカスタマイズ・レイアウト編集・ミニウィンドウ・配信オーバーレイなどは、デスクトップ版の Pro（¥2,000・買い切り）で使えます。',upgrade:'Pro 版について（¥2,000・買い切り）',lang:'言語',theme:'テーマ',light:'白',dark:'黒',system:'システム',
   hDetect:'判定',delay:'確定までの遅延',delayNote:'鍵盤に一瞬触れただけではコードが切り替わらないよう、押鍵が安定してから表示します。',cands:'候補の数',slash:'分数コード',tens:'テンション',degree:'度数表示',sustain:'サステインペダル',susNote:'ペダルを踏んでいる間は、離した鍵盤の音も判定に含めます。',
   hNotation:'表記',preset:'プリセット',ntDetail:'コードタイプごとの表記',ntMaj7:'メジャー7th',ntMin:'マイナー',ntHdim:'ハーフディミニッシュ',ntDim:'ディミニッシュ',ntAug:'オーギュメント',ntSus:'サスフォー',ntExt:'テンションの書き方',ntAcc:'変化記号',ntSix9:'6th + 9th',ntAdd:'アド',ntOmit:'3度の省略',custom:'カスタム',
   transpose:'移調表示',transNote:'移調楽器の記譜音でコード名を表示します。',concert:'なし（実音）',semi:'半音',
   hStream:'ミニウィンドウ・配信',miniL:'常に最前面のミニウィンドウ',miniOpen:'ミニウィンドウを開く',miniNote:'Chrome / Edge では他のアプリより手前に常に表示されます。',mini:'ミニウィンドウ',miniFail:'ミニウィンドウを開けませんでした。ダウンロード版をChrome/Edgeで開いてください。',
   ovL:'配信オーバーレイ',ovBg:'背景',ovFg:'文字色',ovSize:'サイズ',ovKb:'鍵盤を表示',ovHere:'この画面で開始',ovWin:'別ウィンドウで開く',ovNote:'OBSでは「ウィンドウキャプチャ」＋「クロマキー」でグリーンバックを抜いてください。終了はEscキーかダブルクリック。',green:'グリーン',blue:'ブルー',black:'黒',transparent:'透明',white:'白',accent:'オレンジ',ovExit:'Escキーで終了',winFail:'別ウィンドウを開けませんでした',
   hDevice:'機器',staffL:'五線譜',staffNote:'弾いている和音を五線譜で表示します。キーを設定すると調号も表示します。',sOff:'オフ',sTreble:'ト音記号',sBass:'ヘ音記号',sGrand:'大譜表',proPill:'Pro',holdLast:'鍵盤を離してもコードを表示し続ける',holdNote:'オンにすると、次のコードを弾くまで直前のコードを表示したままにします。',license:'ライセンス',activate:'有効化',buy:'購入ページ',deactivate:'このPCで解除',licPro:'Pro（有効）',licFree:'無料版',licBad:'ライセンスキーを確認してください',licNet:'ネットに接続できません。接続を確認してください',licLimit:'有効化できる台数の上限に達しています',licOk:'Proを有効化しました。ありがとうございます！',licKeyPh:'ライセンスキー',soon:'Pro 機能はデスクトップ版（Windows / Mac）で購入・利用できます',soonD:'Pro版の販売ページは準備中です',miniNoteD:'他のアプリより手前に常に表示されます。ショートカット: Ctrl + Shift + M',showHist:'履歴を表示',tBasic:'基本',tNotation:'表記',tLayout:'レイアウト',tStream:'配信',hLayout:'レイアウト',layL:'表示位置とサイズ',editLay:'レイアウトを編集',kbPos:'鍵盤の位置',bottom:'下',top:'上',hidden:'非表示',kbH:'鍵盤の高さ',cSize:'コード表示の大きさ',stPos:'五線譜の位置',freePos:'自由配置',ovSt:'五線譜を表示',stRight:'コードの右',stLeft:'コードの左',sSize:'五線譜の大きさ',layReset:'初期レイアウトに戻す',layNote:'編集中はコード表示（五線譜を含む）と鍵盤をドラッグで好きな位置へ移動、右下の丸をドラッグで拡大・縮小できます。五線譜の右下の丸では五線譜だけの大きさを変えられます。配信オーバーレイにも反映されます。',editHint:'コードと鍵盤をドラッグで移動・右下の丸で拡大縮小',reset:'リセット',done:'完了',input:'MIDI入力',all:'すべての入力',clearClick:'クリック入力をクリア',history:'履歴',copy:'Copy',copied:'Copied',clear:'Clear',noDev:'MIDI機器なし',unsup:'MIDI非対応のブラウザです（Chrome / Edge推奨）',denied:'MIDIが許可されていません（アドレスバー左のアイコン → MIDI デバイス → 許可 → 再読み込み）',hint:'MIDIキーボードを弾くか、下の鍵盤をクリックしてください',pro:'Pro',free:'無料版',focus:'集中モード',proOnly:'Pro 版の機能です（デスクトップ版）'},
- en:{recB:'Record to score',recT:'Record to score',rBpmL:'Tempo (BPM)',rTsL:'Time signature',rGridL:'Quantize to',g4:'Quarter',g8:'8th',g16:'16th',rTripL:'Allow triplets',rClickL:'Click',rCiL:'Count-in',ci0:'None',ci1:'1 bar',ci2:'2 bars',rNote:'Play along with the click and your playing is aligned to the chosen grid. Notes from middle C (C4) up go on the treble staff, lower notes on the bass staff. With no key set, the key is estimated from your playing. Space also starts and stops.',rGo:'Start recording',rTakesL:'Saved scores (latest 30)',rCustom:'Custom',rGrL:'Beat grouping',rGrN:'Sets the click accents and how notes are beamed.',barsU:'bars',delSure:'Really delete',keyBad:'Could not read that key (e.g. Am, E♭ major, Es-Dur)',noRoom:'The next note is in the way',recEarly:'Notes played during the count-in are not included',saved:'Saved',saveErr:'Could not save',recCount:'Count-in',recStop:'Stop',recNone:'Nothing was recorded',viewNotes:'Notation',viewChart:'Chord chart',exPrint:'Print',exText:'Copy chord chart',retake:'Record again',untitled:'Untitled',copiedT:'Copied',close:'Close',tUp:'↑ Semitone up',tDown:'↓ Semitone down',tShort:'← Shorter',tLong:'→ Longer',tDel:'Delete',tUndo:'Undo',pPlay:'▶ Play',pStop:'■ Stop',pSpeed:'Playback speed',pVol:'Playback volume',noAudio:'Could not play sound',scHelp:'Space plays and stops (from the selected note). Click a note or rest to select it. ↑↓ semitone (Shift: octave), ←→ length, Delete removes. Play a key while a note is selected to add it. Click a chord name to retype it (Enter to confirm).',scHelpC:'Click a chord or an empty beat and type (Enter to confirm). Leave it empty to remove.',key:'Key',keyPh:'Am, E♭ major, Es-Dur, auto',bad:'Not recognized',autoL:'Auto',est:'Listening…',settings:'Settings',edition:'Edition',editionNote:'This browser version is the free edition. Key settings, notation options, layout editing, the mini window and the streaming overlay come with Pro in the desktop app (¥2,000, one-time).',upgrade:'About Pro (¥2,000, one-time)',lang:'Language',theme:'Theme',light:'Light',dark:'Dark',system:'System',
+ en:{recB:'Record to score',recT:'Record to score',rBpmL:'Tempo (BPM)',rTsL:'Time signature',rGridL:'Quantize to',g4:'Quarter',g8:'8th',g16:'16th',rTripL:'Allow triplets',rClickL:'Click',rCiL:'Count-in',ci0:'None',ci1:'1 bar',ci2:'2 bars',rNote:'Play along with the click and your playing is aligned to the chosen grid. Notes from middle C (C4) up go on the treble staff, lower notes on the bass staff. With no key set, the key is estimated from your playing. Space also starts and stops.',rGo:'Start recording',rTakesL:'Saved scores (latest 30)',rCustom:'Custom',rGrL:'Beat grouping',rGrN:'Sets the click accents and how notes are beamed.',barsU:'bars',delSure:'Really delete',keyBad:'Could not read that key (e.g. Am, E♭ major, Es-Dur)',noRoom:'The next note is in the way',recEarly:'Notes played during the count-in are not included',saved:'Saved',saveErr:'Could not save',recCount:'Count-in',recStop:'Stop',recNone:'Nothing was recorded',viewNotes:'Notation',viewChart:'Chord chart',exPrint:'Print',exText:'Copy chord chart',retake:'Record again',untitled:'Untitled',copiedT:'Copied',close:'Close',tUp:'↑ Semitone up',tDown:'↓ Semitone down',tShort:'← Shorter',tLong:'→ Longer',tDel:'Delete',tUndo:'Undo',pPlay:'▶ Play',pStop:'■ Stop',pSpeed:'Playback speed',pPiano:'Piano',pCvol:'Click volume',volL:'Volume',noAudio:'Could not play sound',scHelp:'Space plays and stops (from the selected note). Click a note or rest to select it. ↑↓ semitone (Shift: octave), ←→ length, Delete removes. Play a key while a note is selected to add it. Click a chord name to retype it (Enter to confirm).',scHelpC:'Click a chord or an empty beat and type (Enter to confirm). Leave it empty to remove.',key:'Key',keyPh:'Am, E♭ major, Es-Dur, auto',bad:'Not recognized',autoL:'Auto',est:'Listening…',settings:'Settings',edition:'Edition',editionNote:'This browser version is the free edition. Key settings, notation options, layout editing, the mini window and the streaming overlay come with Pro in the desktop app (¥2,000, one-time).',upgrade:'About Pro (¥2,000, one-time)',lang:'Language',theme:'Theme',light:'Light',dark:'Dark',system:'System',
   hDetect:'Detection',delay:'Stability delay',delayNote:'Waits until the keys settle, so brushing a key does not flip the chord.',cands:'Candidates',slash:'Slash chords',tens:'Tensions',degree:'Roman numerals',sustain:'Sustain pedal',susNote:'While the pedal is down, released keys still count toward the chord.',
   hNotation:'Notation',preset:'Preset',ntDetail:'Per chord type',ntMaj7:'Major 7th',ntMin:'Minor',ntHdim:'Half-diminished',ntDim:'Diminished',ntAug:'Augmented',ntSus:'Suspended',ntExt:'Tensions',ntAcc:'Accidentals',ntSix9:'6th + 9th',ntAdd:'Added notes',ntOmit:'Omitted 3rd',custom:'Custom',
   transpose:'Transpose',transNote:'Shows chord names at written pitch for transposing instruments.',concert:'None (concert)',semi:'semitones',
@@ -1337,7 +1339,7 @@ const REC=(()=>{
       const perfOf=ots&&ots.performanceTime>0?x=>ots.performanceTime+(x-ots.contextTime)*1000
         :x=>performance.now()+(x-ctx.currentTime+(ctx.outputLatency||ctx.baseLatency||0))*1000;
       zero=perfOf(t0+ciS);
-      const out=ctx.createGain();out.connect(ctx.destination);
+      const out=ctx.createGain();out.gain.value=volG('cvol');out.connect(ctx.destination);
       rs={c,m,zero,ev:[],open:new Map(),ped:new Set(),pedal:false,next:0,out,early:0};
       const at=i=>t0+Math.floor(i/nc)*barS+m.clicks[i%nc].s*tk;
       const pump=()=>{while(rs&&at(rs.next)<ctx.currentTime+(document.hidden?1.5:.12)){if(R().click)click(at(rs.next),m.clicks[rs.next%nc].lv,out);rs.next++}};
@@ -1440,7 +1442,12 @@ const REC=(()=>{
       const bp=[...new Set(bass.map(n=>n%12))].sort((a,b)=>a-b);
       const full=ns=>{const u=[...new Set(ns)].sort((a,b)=>a-b),r=detect(u,e);return r&&r.list&&r.list.length&&new Set(u.map(n=>n%12)).size>=3&&!/omit|no3/.test(r.list[0].full)};
       let snd;
-      if(bp.length>=3)snd=[...bass,...treC];
+      if(bp.length>=3){
+        snd=[...bass,...treC];
+        /* left-hand shell without a 3rd above the bass (C G B, A E G): take the 3rd from the right hand */
+        const lo=Math.min(...bass),has=x=>bp.includes((lo+x)%12),w=treW.map(n=>n%12);
+        if(has(7)&&!has(3)&&!has(4)&&!has(5)){const th=[4,3].filter(x=>w.includes((lo+x)%12));if(th.length===1){const c=[...snd,lo+12+th[0]];if(full(c))snd=c}}
+      }
       else if(bp.length===2&&(bp[1]-bp[0]===7||bp[1]-bp[0]===5)){
         const r0=bp[1]-bp[0]===7?bp[0]:bp[1],lo=Math.min(...bass),w=treW.map(n=>n%12);
         const third=w.includes((r0+3)%12)&&!w.includes((r0+4)%12)?3:4;
@@ -1765,7 +1772,7 @@ const REC=(()=>{
 
   /* ---------- playback ---------- */
   let pb=null,pbBusy=false;
-  const pGain=()=>1.4*((R().pvol??80)/100)**2;
+  const volG=k=>1.4*((R()[k]??80)/100)**2,setVol=(k,v,out)=>{S.rec={...S.rec,[k]:v};save();for(const id of k==='pvol'?['scVol']:['scCvol','rCvol'])$('#'+id).value=v;if(out)out.gain.setTargetAtTime(volG(k),ctx.currentTime,.015)};
   const pSpeed=()=>+$('#scSpeed').value||1;
   /* soft piano-like tone: a few decaying partials; low notes ring longer */
   function tone(n,v,t0,dur,out){
@@ -1785,16 +1792,16 @@ const REC=(()=>{
     if(!take||$('#score').hidden)return;
     const m=mt(take),tk=60/take.bpm/m.beat/pSpeed(),end=take.bars*m.bar;
     if(from===undefined)from=sel&&sel.ei!==undefined&&take.ev[sel.ei]?take.ev[sel.ei].a:sel&&sel.rest?sel.t:0;
-    const out=ctx.createGain(),cmp=ctx.createDynamicsCompressor();out.gain.value=pGain();out.connect(cmp).connect(ctx.destination);
+    const out=ctx.createGain(),cmp=ctx.createDynamicsCompressor();const po=ctx.createGain(),co=ctx.createGain();po.gain.value=volG('pvol');co.gain.value=volG('cvol');po.connect(out);co.connect(out);out.connect(cmp).connect(ctx.destination);
     const t0=ctx.currentTime+.12,ev=take.ev.map((x,ei)=>({...x,ei})).filter(x=>x.a+x.d>from).sort((a,b)=>a.a-b.a);
     let i=0,cb=Math.floor(from/m.bar),ck=0;const at=x=>t0+(x-from)*tk;
     const ct=()=>cb*m.bar+m.clicks[ck].s,step=()=>{if(++ck>=m.clicks.length){ck=0;cb++}};
     while(ct()<from)step();
-    const me=pb={out,ev,m,from,tk,t0,end,on:'',sys:null};
+    const me=pb={out,po,co,ev,m,from,tk,t0,end,on:'',sys:null};
     const pump=()=>{
       if(pb!==me)return;const lim=ctx.currentTime+(document.hidden?1.5:.15);
-      while(i<ev.length&&at(ev[i].a)<lim){const x=ev[i++],a=Math.max(x.a,from);for(const p of x.p)tone(p.n,p.v,at(a),(x.a+x.d-a)*tk-.02,out)}
-      while(ct()<end&&at(ct())<lim){if(R().pclick)click(at(ct()),m.clicks[ck].lv,out);step()}
+      while(i<ev.length&&at(ev[i].a)<lim){const x=ev[i++],a=Math.max(x.a,from);for(const p of x.p)tone(p.n,p.v,at(a),(x.a+x.d-a)*tk-.02,po)}
+      while(ct()<end&&at(ct())<lim){if(R().pclick)click(at(ct()),m.clicks[ck].lv,co);step()}
       if(ctx.currentTime>at(end)+.15)stopPlay();
     };
     pump();me.timer=setInterval(pump,25);
@@ -1819,7 +1826,7 @@ const REC=(()=>{
     try{o.out.gain.setTargetAtTime(.0001,ctx.currentTime,.02);setTimeout(()=>o.out.disconnect(),150)}catch(e){}
     clearPos();syncPlay();
   }
-  function syncPlay(){$('#scPlay').textContent=t(pb?'pStop':'pPlay');$('#scPlay').classList.toggle('pri',!pb);$('#scClick').setAttribute('aria-pressed',!!R().pclick);$('#scVol').value=R().pvol??80}
+  function syncPlay(){$('#scPlay').textContent=t(pb?'pStop':'pPlay');$('#scPlay').classList.toggle('pri',!pb);$('#scClick').setAttribute('aria-pressed',!!R().pclick);$('#scVol').value=R().pvol??80;$('#scCvol').value=R().cvol??80}
   function rePlay(){if(pb){const x=posNow();stopPlay();play(x)}}
 
   /* ---------- editing ---------- */
@@ -2002,6 +2009,7 @@ const REC=(()=>{
     seg($('#rCi'),[0,1,2].map(v=>[v,t('ci'+v)]),c.ci);
     const nt=m.d>4;$('#rTrip').setAttribute('aria-checked',!!c.trip&&!nt);$('#rTrip').disabled=nt;$('#rTripRow').hidden=nt;
     $('#rClick').setAttribute('aria-checked',!!c.click);
+    $('#rCvol').value=c.cvol??80;
     listTakes();
     $('#recDlg').hidden=false;
   }
@@ -2036,7 +2044,9 @@ const REC=(()=>{
     $('#scClose').addEventListener('click',closeScore);
     $('#scPlay').addEventListener('click',()=>pb?stopPlay():play());
     $('#scSpeed').addEventListener('change',ev=>{rePlay();ev.target.blur()});
-    $('#scVol').addEventListener('input',ev=>{S.rec={...S.rec,pvol:+ev.target.value};save();if(pb)pb.out.gain.setTargetAtTime(pGain(),ctx.currentTime,.015)});
+    $('#scVol').addEventListener('input',ev=>setVol('pvol',+ev.target.value,pb&&pb.po));
+    $('#scCvol').addEventListener('input',ev=>setVol('cvol',+ev.target.value,pb&&pb.co));
+    $('#rCvol').addEventListener('input',ev=>setVol('cvol',+ev.target.value));
     $('#scClick').addEventListener('click',()=>{S.rec={...S.rec,pclick:!R().pclick};save();syncPlay()});
     $('#scRetake').addEventListener('click',()=>{closeScore();openDlg()});
     $('#scView').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;view=b.dataset.v;sel=null;seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render();syncTools()});
@@ -2050,7 +2060,7 @@ const REC=(()=>{
     $('#scDel').addEventListener('click',()=>op('del'));$('#scUndo').addEventListener('click',doUndo);
     $('#scorePaper').addEventListener('click',ev=>{
       const tg=ev.target;
-      if(tg.dataset.ci!==undefined&&tg.classList.contains('cs')){const ci=+tg.dataset.ci;sel={ch:ci};render();syncTools();editChord(ci,0,tg);return}
+      if(tg.dataset.ci!==undefined&&tg.classList.contains('cs')){const ci=+tg.dataset.ci;sel={ch:ci};render();syncTools();editChord(ci,0,document.querySelector(`#scorePaper .cs[data-ci="${ci}"]`)||tg);return}
       const slot=tg.closest('.cslot');
       if(slot){const m=mt(take),tt=+slot.dataset.bar*m.bar+m.slots[+slot.dataset.slot].s;editChord(slot.dataset.ci!==undefined?+slot.dataset.ci:-1,tt,slot);return}
       if(tg.dataset.ei!==undefined){sel={ei:+tg.dataset.ei,n:+tg.dataset.n};render();syncTools();return}
