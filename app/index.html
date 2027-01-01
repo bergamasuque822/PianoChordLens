@@ -702,6 +702,16 @@ function sufBase(b,N){
   }
   return'';
 }
+/* name of the chord over a bass note: the bass is written after the slash, so it is not counted once more as an added note of the chord
+   (D C E G = C/D, not Cadd9/D; B♭ C E G = C/B♭). iv = bass above the root. The notes of the plain triad always count (C/E). The 7th stays
+   when other tensions stand on it (C7(♭9)/B♭) */
+const NO7={10:{'7':'maj',m7:'min',m7b5:'dim','7sus4':'sus4',aug7:'aug'},11:{M7:'maj',mM7:'min',augM7:'aug',dimM7:'dim',M7sus4:'sus4'},9:{'6':'maj',m6:'min'}};
+function overBass(T,iv){
+  if(!iv||T.iv&&T.b!=='6'&&T.b!=='m6'&&iv<9&&T.iv.includes(iv))return T;
+  const ts=T.ts.filter(x=>x!==iv),xn=(T.xn||[]).filter(x=>x!==TN[iv]);
+  if(ts.length<T.ts.length||xn.length<(T.xn||[]).length)return{...T,ts,xn};
+  const b=NO7[iv]&&NO7[iv][T.b];return b&&!ts.length&&!xn.length?{...T,b}:T;
+}
 const EXTB=['7','M7','m7','mM7','7sus4'];
 function qual(T,N,tens,no3){
   let s=sufBase(T.b,N),ts=tens?T.ts.slice():[],xn=tens?T.xn.slice():[],pre=[];
@@ -761,7 +771,7 @@ function detect0(mask,bass,e){
   const top=res.length?res[0].s:0;
   for(const x of res){
     if(out.length&&x.s<top-2.4)break;
-    const q=qual(x.T,e.nt,e.tens,x.no3),root=spell(x.r,k),sl=e.slash&&bass!==x.r?'/'+spell(bass,k):'';
+    const q=qual(e.slash?overBass(x.T,(bass-x.r+12)%12):x.T,e.nt,e.tens,x.no3),root=spell(x.r,k),sl=e.slash&&bass!==x.r?'/'+spell(bass,k):'';
     const full=root+q+sl;
     if(seen.has(full))continue;seen.add(full);
     out.push({root,q,sl,full,rp:x.r,bq:x.T.b,deg:k?ROM[(x.r-k.pc+12)%12]+q:''});
@@ -2260,7 +2270,7 @@ const REC=(()=>{
     return out;
   }
   function nameId(id,k){
-    const e=E(),root=spell(id.r,k),q=qual({b:id.b,ts:id.ts,xn:[]},e.nt,e.tens,false),sl=e.slash&&id.bs!==id.r?'/'+spell(id.bs,k):'';
+    const e=E(),root=spell(id.r,k),q=qual(e.slash?overBass({b:id.b,ts:id.ts,xn:[]},(id.bs-id.r+12)%12):{b:id.b,ts:id.ts,xn:[]},e.nt,e.tens,false),sl=e.slash&&id.bs!==id.r?'/'+spell(id.bs,k):'';
     return{full:root+q+sl,root,q,sl,sp:{rp:id.r,bq:id.b,root}};
   }
   const nameAll=(ch,key)=>{const f=typeof key==='function'?key:()=>key;return ch.map(c=>c.id?{...c,...nameId(c.id,keyO(f(c.t)))}:c).filter((c,i,a)=>!i||c.full!==a[i-1].full||!c.id||a[i-1].till)};
@@ -3131,7 +3141,7 @@ const REC=(()=>{
     key(n,on){on?liveOn(n,80):liveOff(n);const ts=performance.now();if(rs){on?noteOn(n,80,ts):noteOff(n,ts)}},
     active:()=>!!rs,
     lang(){liveInit();syncLive();if(!$('#score').hidden){seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render()}if(!$('#recDlg').hidden)openDlg();if(!$('#impDlg').hidden)drawImp()},
-    _test:{chordEv,GL,GL2,voice,release,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];redo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
+    _test:{detect,E,overBass,chordEv,GL,GL2,voice,release,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];redo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
   };
 })();
 if(window.__PCL_TEST)window.__rec=REC._test;
