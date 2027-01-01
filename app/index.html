@@ -1380,7 +1380,7 @@ const REC=(()=>{
   const kObj=new Map(),keyO=v=>{if(!v)return null;if(!kObj.has(v))kObj.set(v,parseKey(v));return kObj.get(v)};
   const gridOf=(g,m)=>{const v={4:48,8:24,16:12}[g]||24;return Math.min(v,m.d===16?12:m.d===8?24:48)};
   const tupOf=(c,m)=>c.trip&&m.d<=4?(c.grid==16?8:16):0;
-  let take=null,sel=null,undo=[],view='notes',ctx=null,rs=null,raf=0,editing=null,starting=false;
+  let take=null,sel=null,undo=[],redo=[],redo0=[],view='notes',ctx=null,rs=null,raf=0,editing=null,starting=false;
   const MAXT=30;
   const fixT=o=>{if(o.imp&&o.pn&&!o.fine){const p=[];for(let i=0;i+3<o.pn.length;i+=4)p.push(o.pn[i],o.pn[i+1],o.pn[i+1],o.pn[i+2],o.pn[i+3]);o.pn=p;o.fine='auto';o.ev=[]}return o};
   /* imported songs are long: their written notes are stored as flat numbers (en) and unpacked when opened */
@@ -1461,7 +1461,7 @@ const REC=(()=>{
     const tk=quantize(r.ev,r.c,{late:LATE});
     if(!tk.ev.length){toast(t(r.early?'recEarly':'recNone'));return}
     if(r.early)toast(t('recEarly'));
-    tk.id=Date.now();take=tk;undo=[];sel=null;store();openScore();
+    tk.id=Date.now();take=tk;undo=[];redo=[];sel=null;store();openScore();
   }
 
   /* put what was just played into the open score */
@@ -2333,7 +2333,7 @@ const REC=(()=>{
     if(!imp)return;let tk=null;
     try{tk=fromMidi(imp.mf,{info:imp.inf,ts:imp.ts,fine:imp.fine,grid:gridsOf(meter(imp.ts)).includes(imp.grid)?imp.grid:0,trip:imp.trip,title:imp.file,cl:R().cl||''})}catch(e){toast(t(e.k||'mBad'));return}
     if(!tk){toast(t('mNone'));return}
-    const none=!tk.ch.some(c=>c.id);closeImp();take=tk;undo=[];sel=null;store();openScore();if(none)toast(t('mNoCh'));
+    const none=!tk.ch.some(c=>c.id);closeImp();take=tk;undo=[];redo=[];sel=null;store();openScore();if(none)toast(t('mNoCh'));
   }
   const gridsOf=m=>m.d===16?[16]:m.d===8?[8,16]:[4,8,16];
   /* change how many chords a bar may hold, after the fact (Undo brings back the old chart and hand edits) */
@@ -2585,7 +2585,7 @@ const REC=(()=>{
   function rePlay(){if(pb){const x=posNow();stopPlay();play(x)}}
 
   /* ---------- editing ---------- */
-  const snapshot=()=>{undo.push(JSON.stringify(take));if(undo.length>60)undo.shift()};
+  const snapshot=()=>{undo.push(JSON.stringify(take));if(undo.length>60)undo.shift();redo0=redo;redo=[]},unsnap=()=>{undo.pop();redo=redo0};   // unsnap: nothing was changed after all
   /* names follow the notes until one is edited by hand; positions moved by hand stay */
   const reCh=keyOnly=>{
     const old=new Map(take.ch.filter(c=>c.dx||c.dy).map(c=>[c.t,c])),kept=take.chEd||(take.imp&&keyOnly)?[]:take.ch.filter(c=>c.kp);
@@ -2752,7 +2752,7 @@ const REC=(()=>{
     addEventListener('pointerdown',ev=>{if(pop&&!ev.target.closest('#barPop'))closePop();if(!$('#scSet').hidden&&!ev.target.closest('#scSet,#scSetB'))closeSet();if(!$('#ovPop').hidden&&!ev.target.closest('#ovPop,#scOver,.bh,.cbar,.scwrap'))closeOv()},true);
     /* delete this score: the second press within three seconds does it */
     let sure=0;const D=$('#scDelAll'),calm=()=>{clearTimeout(sure);sure=0;D.textContent=t('delThis');D.classList.remove('sure')};
-    D.addEventListener('click',()=>{if(!sure){D.textContent=t('delSure');D.classList.add('sure');sure=setTimeout(calm,3000);return}calm();if(!take)return;const id=take.id;closeScore();putTakes(takes().filter(o=>o.id!==id));take=null;undo=[];toast(t('deleted'))});
+    D.addEventListener('click',()=>{if(!sure){D.textContent=t('delSure');D.classList.add('sure');sure=setTimeout(calm,3000);return}calm();if(!take)return;const id=take.id;closeScore();putTakes(takes().filter(o=>o.id!==id));take=null;undo=[];redo=[];toast(t('deleted'))});
   }
   function barMenu(b,to,x,y){
     const mul=to>b,nt=VW()==='notes',M=$('#barMenu');M.innerHTML=`<b>${esc(barT(b,to))}</b>`+[['play','barPlay'],...(mul?[]:[['br',brk(BK(),b)?'barNoBr':'barBr']]),['ts','barTs'],['key','barKey'],['ins','barIns'],...(mul?[]:[['sec',secAt(b)?'secEdit':'secAdd']]),...(nt?[['clr',mul?'barsClr':'barClr']]:[]),['del',mul?'barsDel':'barDel']].map(([k,l])=>`<button data-k="${k}">${esc(t(l))}</button>`).join('');
@@ -2779,7 +2779,7 @@ const REC=(()=>{
     snapshot();
     if(kind==='pitch'){
       const pi=x.p.findIndex(p=>p.n===sel.n);if(pi<0)return;const nn=sel.n+arg;
-      if(nn<21||nn>108||x.p.some(p=>p.n===nn)){undo.pop();return}
+      if(nn<21||nn>108||x.p.some(p=>p.n===nn)){unsnap();return}
       pnEdit(x,sel.n,(l,h)=>{for(const y of h)y.n=nn;return l});x.p[pi].n=nn;x.p.sort((a,b)=>a.n-b.n);sel.n=nn;
     }else if(kind==='del'){
       pnEdit(x,sel.n,(l,h)=>l.filter(y=>!h.includes(y)));x.p=x.p.filter(p=>p.n!==sel.n);
@@ -2787,8 +2787,13 @@ const REC=(()=>{
       else sel.n=x.p[x.p.length-1].n;
     }else if(kind==='len'){
       const u=unit(x.a+x.d-1),nx=take.ev.filter(y=>y.st===x.st&&voOf(y)===voOf(x)&&y.a>x.a).reduce((s,y)=>Math.min(s,y.a),1e9);
-      let d=x.d+arg*u;if(d<unit(x.a)){undo.pop();return}
-      if(x.a+d>nx){undo.pop();toast(t('noRoom'));return}
+      /* steps of the score's grid; below one step: eighth, sixteenth. In triplet beats one triplet note is the shortest */
+      const M=BM(),bt=q=>{const i=Math.min(take.bars-1,M.at(q)),b=M.m[i].beat;return M.s[i]+Math.floor((q-M.s[i])/b)*b},tri=take.tr.includes(bt(x.a))||take.tr.includes(bt(x.a+x.d-1));
+      let d=x.d+arg*u;
+      if(!tri){const L=[];for(let k=12;k<u;k*=2)L.push(k);d=arg<0?(x.d>u?Math.ceil(x.d/u-1)*u:L.filter(k=>k<x.d).pop()||0):(L.find(k=>k>x.d)||(Math.floor(x.d/u)+1)*u)}
+      if(d<(tri?unit(x.a):12)){unsnap();return}
+      if(arg>0&&!tri&&x.a+d>nx&&nx-x.a>x.d)d=nx-x.a;   // as far as there is room
+      if(x.a+d>nx){unsnap();toast(t('noRoom'));return}
       x.d=d;for(const p of x.p)pnEdit(x,p.n,(l,h)=>{for(const y of h)y.d=y.pd=d;return l});while(BM().end<x.a+x.d)take.bars++;
     }
     reCh();changed2();
@@ -2800,7 +2805,9 @@ const REC=(()=>{
     const x=take.ev[sel.ei];if(!x||x.p.some(p=>p.n===n))return false;
     snapshot();pnEdit(x,n,l=>[...l,{a:x.a,d:x.d,pd:x.d,n,v:80}]);x.p.push({n,v:80});x.p.sort((a,b)=>a.n-b.n);sel.n=n;reCh();changed2();return true;
   }
-  function doUndo(){if(!undo.length)return;take=JSON.parse(undo.pop());sel=null;changed2()}
+  /* one step back (from = undo, to = redo) or forward again. The title is not part of the steps: it stays as it is now */
+  function step(from,to){if(!take||!from.length)return;closeEdit();const title=take.title;to.push(JSON.stringify(take));take=JSON.parse(from.pop());take.title=title;sel=null;changed2()}
+  const doUndo=()=>step(undo,redo),doRedo=()=>step(redo,undo);
   function syncTools(){
     const on=!!sel&&(sel.ei!==undefined||!!sel.rest),nv=VW()==='notes';
     $('#scTools').classList.add('on');
@@ -3014,7 +3021,7 @@ const REC=(()=>{
     $('#rTakes').addEventListener('click',ev=>{
       const row=ev.target.closest('.tk');if(!row)return;const id=+row.dataset.id,d=ev.target.closest('.tkd');
       if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent=t('delSure');return}putTakes(takes().filter(o=>o.id!==id));if(take&&take.id===id)take=null;listTakes();return}
-      take=openT(takes().find(o=>o.id===id));undo=[];sel=null;openScore()});
+      take=openT(takes().find(o=>o.id===id));undo=[];redo=[];sel=null;openScore()});
     $('#scKey').addEventListener('change',ev=>setKey(ev.target.value));
     $('#scKey').addEventListener('keydown',ev=>{if(ev.key==='Enter')ev.target.blur()});
     $('#scPdf').addEventListener('click',savePdf);
@@ -3097,7 +3104,7 @@ const REC=(()=>{
       if(!$('#ovPop').hidden&&(ev.key==='Escape'||ev.key===' '||ev.key==='Enter')){ev.preventDefault();if(ev.key==='Escape')closeOv();else start(true);return}
       if(!$('#barMenu').hidden&&ev.key==='Escape'){closeMenu();return}
       const mod=ev.ctrlKey||ev.metaKey;
-      if(mod&&ev.key.toLowerCase()==='z'){ev.preventDefault();doUndo();return}
+      if(mod&&/^[zy]$/i.test(ev.key)){ev.preventDefault();ev.shiftKey||ev.key.toLowerCase()==='y'?doRedo():doUndo();return}
       if(ev.key==='Enter'&&sel&&sel.ct!==undefined&&!(ev.target.closest&&ev.target.closest('button'))){ev.preventDefault();if(!ev.repeat)openName(places().find(p=>p.t===sel.ct));return}
       if(ev.key===' '){ev.preventDefault();if(!ev.repeat)pb?stopPlay():play();return}
       if(ev.key==='Escape'){if(pb)stopPlay();else if(sel){sel=null;render();syncTools()}else closeScore();return}
@@ -3124,7 +3131,7 @@ const REC=(()=>{
     key(n,on){on?liveOn(n,80):liveOff(n);const ts=performance.now();if(rs){on?noteOn(n,80,ts):noteOff(n,ts)}},
     active:()=>!!rs,
     lang(){liveInit();syncLive();if(!$('#score').hidden){seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render()}if(!$('#recDlg').hidden)openDlg();if(!$('#impDlg').hidden)drawImp()},
-    _test:{chordEv,GL,GL2,voice,release,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
+    _test:{chordEv,GL,GL2,voice,release,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];redo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
   };
 })();
 if(window.__PCL_TEST)window.__rec=REC._test;
