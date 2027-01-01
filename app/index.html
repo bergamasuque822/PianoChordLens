@@ -671,6 +671,7 @@ for(const B of BASES){
       dy:!ts.length&&['maj','min','5'].includes(B.b)});
   }
 }
+const UPPER=new Map(BASES.filter(B=>['maj','min','7','M7','m7'].includes(B.b)).map(B=>[B.iv.reduce((m,i)=>m|1<<i,0),B]));
 /* rule-based namer: guarantees a name for any note set */
 function generic(rel){
   const h=i=>(rel>>i&1)===1;let used=1,b,no3=false;
@@ -703,14 +704,13 @@ function sufBase(b,N){
   return'';
 }
 /* name of the chord over a bass note: the bass is written after the slash, so it is not counted once more as an added note of the chord
-   (D C E G = C/D, not Cadd9/D; B♭ C E G = C/B♭). iv = bass above the root. The notes of the plain triad always count (C/E). The 7th stays
-   when other tensions stand on it (C7(♭9)/B♭) */
-const NO7={10:{'7':'maj',m7:'min',m7b5:'dim','7sus4':'sus4',aug7:'aug'},11:{M7:'maj',mM7:'min',augM7:'aug',dimM7:'dim',M7sus4:'sus4'},9:{'6':'maj',m6:'min'}};
+   (D C E G = C/D, not Cadd9/D). iv = bass above the root. Notes of the chord itself count: C/E, C7/B♭ */
 function overBass(T,iv){
-  if(!iv||T.iv&&T.b!=='6'&&T.b!=='m6'&&iv<9&&T.iv.includes(iv))return T;
+  if(!iv)return T;
+  if(iv===9&&(T.b==='6'||T.b==='m6')&&!T.ts.length)return{...T,b:T.b==='6'?'maj':'min'};
+  if(T.iv&&T.iv.includes(iv))return T;
   const ts=T.ts.filter(x=>x!==iv),xn=(T.xn||[]).filter(x=>x!==TN[iv]);
-  if(ts.length<T.ts.length||xn.length<(T.xn||[]).length)return{...T,ts,xn};
-  const b=NO7[iv]&&NO7[iv][T.b];return b&&!ts.length&&!xn.length?{...T,b}:T;
+  return ts.length<T.ts.length||xn.length<(T.xn||[]).length?{...T,ts,xn}:T;
 }
 const EXTB=['7','M7','m7','mM7','7sus4'];
 function qual(T,N,tens,no3){
@@ -764,6 +764,10 @@ function detect0(mask,bass,e){
       if(k){if((rotL(T.m,r)&~sc)===0)s+=.9;else if(sc>>r&1)s+=.2}
       res.push({r,T,s,no3});
     }
+    /* a plain chord over a foreign bass: everything above the bass is exactly a triad or seventh chord (C/E♭, CM7/F, Am7/D).
+       The seventh of a triad in the bass is a seventh chord (C7/B♭) and not meant here */
+    if(e.slash&&r!==bass&&!dy){const U=UPPER.get(rel&~(1<<(bass-r+12)%12)),iv=(bass-r+12)%12;
+      if(U&&!U.iv.includes(iv)&&!(iv>9&&U.iv.length<4)){let s=8.2-U.c+(U.b==='m7'&&iv===5?.8:0);if(k){if((mask&~sc)===0)s+=.9;else if(sc>>r&1)s+=.2}res.push({r,T:{b:U.b,iv:U.iv,ts:[],xn:[]},s,no3:false})}}
     if(!dy){const G=generic(rel);res.push({r,T:G,s:6.6-.7*(G.ts.length+G.xn.length)-(G.no3?1:0)-sl,no3:G.no3})}
   }
   res.sort((a,b)=>b.s-a.s);
@@ -3141,7 +3145,7 @@ const REC=(()=>{
     key(n,on){on?liveOn(n,80):liveOff(n);const ts=performance.now();if(rs){on?noteOn(n,80,ts):noteOff(n,ts)}},
     active:()=>!!rs,
     lang(){liveInit();syncLive();if(!$('#score').hidden){seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render()}if(!$('#recDlg').hidden)openDlg();if(!$('#impDlg').hidden)drawImp()},
-    _test:{detect,E,overBass,chordEv,GL,GL2,voice,release,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];redo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
+    _test:{detect,E,clearNames(){cache.clear()},overBass,chordEv,GL,GL2,voice,release,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];redo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
   };
 })();
 if(window.__PCL_TEST)window.__rec=REC._test;
