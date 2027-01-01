@@ -432,13 +432,13 @@ svg.sys .hit{fill:transparent;stroke:none;cursor:pointer}
   <div class="scwrap"><div id="scorePaper"></div></div>
   <div id="barMenu" role="menu" hidden></div><div id="barPop" hidden></div>
   <div id="scSet" hidden>
+    <div class="sr"><span data-i="spdL"></span><select id="scSpeed" data-t="pSpeed"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option></select></div>
     <div class="sr" id="scClefL"><span data-i="clL"></span><select id="scClef" data-t="clL"><option value="" data-i="clG"></option><option value="T" data-i="clT"></option><option value="B" data-i="clB"></option></select></div>
     <div class="sr hd"><span data-i="volL"></span></div>
     <div class="sr"><button class="btn" id="scPiano" aria-pressed="true" data-i="pPiano"></button><input type="range" id="scVol" min="0" max="100" data-a="pPvol"></div>
     <div class="sr"><button class="btn" id="scClick" aria-pressed="false" data-i="rClickL"></button><input type="range" id="scCvol" min="0" max="100" data-a="pCvol"></div>
     <div class="sr col"><span data-i="ovChL"></span><div class="seg" id="scOvch"></div></div>
     <div class="sr"><span data-i="pchL"></span><button class="sw" role="switch" id="scPch" data-a="pchL"></button></div>
-    <div class="sr"><span data-i="spdL"></span><select id="scSpeed" data-t="pSpeed"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option></select></div>
   </div>
 </div>
 
@@ -1471,7 +1471,7 @@ const REC=(()=>{
     const end=take.ev.reduce((s,x)=>Math.max(s,x.a+x.d),0);while(BM().end<end)take.bars++;
     sel=null;
     /* names: follow the new notes, or (setting) stay as they are; names typed by hand change only in bars that got new notes */
-    const ch=R().ovch!==false;if(ch&&!take.chEd)reCh();
+    const ch=R().ovch===true;if(ch&&!take.chEd)reCh();
     else{const B=BM(),hit=new Set();for(const x of q.ev)for(let b=B.at(x.a);b<take.bars&&B.s[b]<x.a+x.d;b++)if(ch||b>=M0.n)hit.add(b);
       take.chEd=true;reName([...hit].sort((a,b)=>a-b));if(take.imp)reCh()}
     changed2();
@@ -2670,7 +2670,7 @@ const REC=(()=>{
     for(const id of['scUp','scDown','scShort','scLong','scDel']){$('#'+id).hidden=!nv;$('#'+id).disabled=!on||!!sel.rest}
     if(sel&&(sel.ch!==undefined||(nv&&sel.bar!==undefined)))$('#scDel').disabled=false;
     $('#scClefL').hidden=!nv;$('#scClef').value=(take&&take.cl)||'';
-    $('#scPch').setAttribute('aria-checked',!!R().pch);seg($('#scOvch'),[['1',t('ovChY')],['0',t('ovChN')]],R().ovch===false?'0':'1');
+    $('#scPch').setAttribute('aria-checked',!!R().pch);seg($('#scOvch'),[['1',t('ovChY')],['0',t('ovChN')]],R().ovch===true?'1':'0');
     $('#scUndo').disabled=!undo.length;syncPlay();
     const ov=!!(rs&&rs.over);$('#scOver').textContent=t(ov?'ovStop':'ovGo');$('#scOver').classList.toggle('dng',ov);$('#scRecSt').hidden=!ov;
     for(const e of[$('.scbar'),$('.scwrap'),...$('#scTools').children])if(e.id!=='scOver'&&e.id!=='scRecSt')e.inert=ov;
