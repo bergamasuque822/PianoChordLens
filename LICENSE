@@ -2,3 +2,7 @@ Copyright (c) 2026 PianoChordLens. All rights reserved.
 
 This software is proprietary. You may download and use the released application.
 Copying, modifying or redistributing the source code is not permitted without permission.
+
+Third-party parts (Electron and Chromium, electron-updater, the Jost and Inter fonts, Bravura, the Salamander Grand Piano recordings)
+remain under their own licenses. Nothing in this notice or in the terms of use restricts the rights those licenses give you.
+See app/LICENSE-Bravura.txt and app/LICENSE-Salamander.txt.
