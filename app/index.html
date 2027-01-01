@@ -1393,6 +1393,7 @@ const REC=(()=>{
     starting=true;stopPlay();closeDlg();if(over){closeEdit();closeMenu();closePop();closeSet()}else closeScore();
     const c=structuredClone(R()),M=over?BM():null,b0=over?barOf(sel)??0:0,from=over?M.s[b0]:0,m=over?M.m[b0]:meter(c.ts,c.gr);
     try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){ctx=null}
+    if(over&&ctx)await Promise.race([buildBank(),new Promise(r=>setTimeout(r,3000))]);
     starting=false;if(over&&$('#score').hidden)return;
     const tk=over?60/take.bpm/M.m[0].beat/pSpeed():60/c.bpm/m.beat,lead=c.ci*m.bar*tk,lastM=over?M.m[M.n-1]:m;   // seconds per tick, count-in
     const bar=i=>!over||i<0?{s:i*m.bar,m}:b0+i<M.n?{s:M.s[b0+i]-from,m:M.m[b0+i]}:{s:M.end-from+(b0+i-M.n)*lastM.bar,m:lastM};
@@ -2333,56 +2334,88 @@ const REC=(()=>{
   const volG=k=>1.4*((R()[k]??80)/100)**2,setVol=(k,v,out)=>{S.rec={...S.rec,[k]:v};save();for(const id of k==='pvol'?['scVol','liveVol']:['scCvol','rCvol'])$('#'+id).value=v;if(out&&!(k==='pvol'&&!pOn()))out.gain.setTargetAtTime(volG(k),ctx.currentTime,.015);if(k==='pvol'&&lout)lout.gain.setTargetAtTime(volG(k)/4,lctx.currentTime,.015)};
   const pOn=()=>R().ppiano!==false;
   const pSpeed=()=>+$('#scSpeed').value||1;
-  /* soft piano-like tone: a few decaying partials; low notes ring longer */
-  function voice(n,v,t0,out,ctx,atk=.006){
-    const f=440*2**((n-69)/12),g=ctx.createGain(),lp=ctx.createBiquadFilter(),peak=.05+.13*(v/127),dec=Math.max(.5,3.2-(n-36)*.035),os=[];
-    lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(9000,f*7+900),t0);lp.frequency.exponentialRampToValueAtTime(Math.min(4000,f*2.5+400),t0+dec);
-    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(peak,t0+atk);
-    lp.connect(g).connect(out);
-    for(const[k,a]of[[1,1],[2,.42],[3,.18],[4,.09]]){if(f*k>12000)break;const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=f*k*(1+.0004*k*k);og.gain.value=a;o.connect(og).connect(lp);o.start(t0);os.push(o)}
-    return{g,peak,dec,os};
+  /* ---------- piano tone ----------
+     No sound files: every third key is computed once (in a worker, when sound is first needed) and then only played back, at most one semitone off.
+     pianoNote must stay self-contained: its source text is sent to the worker */
+  function pianoNote(n,sr){
+    const tab=(T,x)=>{let i=0;while(i<T.length-2&&x>T[i+1][0])i++;const[a,p]=T[i],[b,q]=T[i+1];return p+(q-p)*Math.max(0,Math.min(1,(x-a)/(b-a)))};
+    let sd=n*7919+17;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    const f0=440*2**((n-69)/12),B=Math.exp(.0926*n-13.64)+Math.exp(-.0847*n-5.82);   // stiffness of the string: upper partials are sharp
+    /* measured on a grand piano: every part fades fast at first (fd) and then slowly (sl, from lv dB down); dB per second */
+    const fd=tab([[21,5],[33,11],[45,20],[60,26],[72,33],[84,50],[96,58],[108,75]],n),sl=tab([[21,3.5],[45,3.6],[60,5.3],[72,7.3],[84,12],[96,15],[108,25]],n),lv=10**(tab([[21,-3],[33,-5],[45,-9.5],[60,-15],[72,-17],[84,-20],[108,-20]],n)/20);
+    const len=Math.min(6,58/(sl+8)),N=Math.ceil(sr*len),y=new Float32Array(N),hit=tab([[21,.0038],[60,.0022],[108,.0009]],n);
+    const oct=tab([[21,5],[33,6.5],[45,8.2],[60,7.8],[72,8.8],[84,10.5],[96,24],[108,30]],n),khz=tab([[21,.4],[60,.5],[108,1]],n);   // loss of the upper partials, dB per octave and per kHz
+    const add=(f,a,sg,ph,M=N)=>{   // one decaying sine, as a two-term recursion
+      const w=2*Math.PI*f/sr,r=Math.exp(-sg/sr),c1=2*r*Math.cos(w),c2=r*r;M=Math.min(M,Math.ceil(sr*Math.log(Math.max(1.01,Math.abs(a)/2e-5))/sg));
+      let p=a*Math.sin(ph-w)/r,q=a*Math.sin(ph);for(let i=0;i<M;i++){y[i]+=q;const z=c1*q-c2*p;p=q;q=z}};
+    for(let k=1;k<=44;k++){
+      const f=k*f0*Math.sqrt((1+B*k*k)/(1+B));if(f>Math.min(11000,sr*.45))break;
+      /* the soundboard hardly moves below 80 Hz; the hammer strikes at about 1/8 of the string, so every eighth partial is weak */
+      const a=10**(-(oct*Math.log2(k)+khz*f/1000+(k>1?(rnd()-.5)*6:0))/20)*Math.max(.035,1/(1+(84/f)**8))*(k>5?.3+.7*Math.abs(Math.sin(Math.PI*k/8.1)):1);if(a<4e-4&&k>3)continue;
+      /* the strings of one key are never quite in tune: a strong part, a weak one that sings on, and a slow beat between them */
+      const ph=(rnd()-.5)*1.2,dt=f*(1.5e-4+2.5e-4*rnd()),x=.32*(f/1000)**2;
+      add(f-dt,a*(1-lv),fd/8.686+x,ph);add(f+dt,a*lv,sl/8.686+x*.3,ph+(rnd()-.5)*.8)}
+    /* hammer: the thump of the soundboard and a breath of felt */
+    let e=0;for(let i=0;i<sr*.25;i++)e+=y[i]*y[i];const rms=Math.sqrt(e/(sr*.25)),kn=rms*tab([[21,.25],[48,.3],[60,.45],[72,.8],[84,1.5],[96,2.5],[108,3.2]],n);
+    for(const f of[92,141,187,243,318,402,517,660,845])add(f*(1+.03*(rnd()-.5)),kn*.42*(130/f)**.35,24+f*.05,rnd()*6.28,sr*.4);
+    let l1=0,l2=0;const nz=1-Math.exp(-2*Math.PI*tab([[21,1100],[108,3800]],n)/sr);for(let i=0;i<sr*.05;i++){l1+=(rnd()*2-1-l1)*nz;l2+=(l1-l2)*nz;y[i]+=l2*kn*3.2*Math.exp(-i/sr/.007)}
+    /* soft start over the contact time of the hammer, even loudness, silence at the end */
+    const A=Math.ceil(sr*hit),Z=Math.ceil(N*.22);for(let i=0;i<A;i++)y[i]*=.5-.5*Math.cos(Math.PI*i/A);for(let i=0;i<Z;i++)y[N-1-i]*=i/Z;
+    e=0;let pk=0;const E=Math.min(N,Math.ceil(sr*.3));for(let i=0;i<N;i++){const v=Math.abs(y[i]);if(v>pk)pk=v;if(i<E)e+=y[i]*y[i]}
+    const g=Math.min(.55/pk,tab([[21,.125],[48,.115],[72,.1],[96,.075],[108,.06]],n)/Math.sqrt(e/E));for(let i=0;i<N;i++)y[i]*=g;
+    return y;
   }
+  const LB=[],PK=.18;let bank=null;
+  /* all keys, middle of the keyboard first */
+  const buildBank=()=>bank=bank||new Promise(res=>{
+    const sr=44100,c=[];for(let n=22;n<=107;n+=3)c.push(n);c.sort((a,b)=>Math.abs(a-60)-Math.abs(b-60));let left=c.length;
+    const put=(n,y)=>{const b=new AudioBuffer({length:y.length,numberOfChannels:1,sampleRate:sr});b.copyToChannel(y,0);LB[n]=b;if(!--left)res()};
+    const slow=()=>{const n=c.find(n=>!LB[n]);if(n===undefined)return res();put(n,pianoNote(n,sr));setTimeout(slow,15)};   // no worker: a key at a time
+    try{const u=URL.createObjectURL(new Blob([`const f=${pianoNote};onmessage=e=>{for(const n of e.data.c){const y=f(n,e.data.sr);postMessage([n,y],[y.buffer])}}`],{type:'text/javascript'})),w=new Worker(u);
+      w.onmessage=e=>{put(...e.data);if(!left){w.terminate();URL.revokeObjectURL(u)}};w.onerror=e=>{e.preventDefault();w.terminate();slow()};w.postMessage({c,sr})}catch(e){slow()}
+  });
+  /* one key: computed tone -> softer keys are darker -> level. Low keys a little to the left, as at the piano */
+  function voice(n,v,t0,out,ctx){
+    const k=Math.max(22,Math.min(106,22+3*Math.round((n-22)/3))),x=Math.max(0,Math.min(1,v/127)),f=440*2**((n-69)/12),lv=.065+.23*x**1.25,g=ctx.createGain(),b=LB[k];
+    let s,tail=g;const pan=ctx.createStereoPanner();pan.pan.value=Math.max(-.3,Math.min(.3,(n-62)/130));
+    if(b){s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=2**((n-k)/12);g.gain.value=lv/PK;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.Q.value=-3;lp.frequency.value=Math.min(16000,500+f*1.6+9500*x**1.9);s.connect(lp).connect(g)}
+    else{s=ctx.createOscillator();s.type='triangle';s.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(lv,t0+.004);g.gain.exponentialRampToValueAtTime(lv*.01,t0+3);s.connect(g);s.stop(t0+3)}   // not computed yet
+    g.connect(pan).connect(out);s.start(t0);
+    return{g,os:[s],lv:b?lv/PK:0,pan};
+  }
+  /* the damper falls back on the string: slower in the bass; the top keys have none */
+  const damp=n=>n>88?.3:n<45?.085:.055;
   function tone(n,v,t0,dur,out){
-    const{g,peak,dec,os}=voice(n,v,t0,out,ctx),end=t0+Math.max(.08,dur),lvl=Math.max(.0002,peak*Math.exp(-(end-t0)/dec*1.6));
-    g.gain.exponentialRampToValueAtTime(lvl,end);g.gain.exponentialRampToValueAtTime(.0001,end+.12);for(const o of os)o.stop(end+.15);
+    const x=voice(n,v,t0,out,ctx),end=t0+Math.max(.08,dur),d=damp(n);
+    if(x.lv)x.g.gain.setValueAtTime(x.lv,end);else x.g.gain.cancelAndHoldAtTime(end);x.g.gain.setTargetAtTime(0,end,d);x.os[0].stop(end+d*8);
   }
   /* ---------- live sound: what is played right now, same tone as playback (S.live, off by default) ----------
-     Made for the shortest delay: its own audio context with a small buffer (not the very smallest: that crackles on busy machines), every note rendered
-     beforehand (one buffer per minor third), so a key only starts a buffer, and a soft limiter without look-ahead.
+     Made for the shortest delay: its own audio context with a small buffer (not the very smallest: that crackles on busy machines), every note computed
+     beforehand (pianoNote), so a key only starts a buffer, and a soft limiter without look-ahead.
      The separate overlay window also receives MIDI, so it must stay silent. */
-  const LV=new Map(),LP=new Set(),LB=[],mute0=location.hash==='#overlay';let lctx=null,lout=null,lped=false;
-  const liveOK=()=>S.live&&isPro()&&!mute0,PK=.18;
-  async function liveBuild(){
-    const sr=lctx.sampleRate,c=[];for(let n=22;n<=107;n+=3)c.push(n);c.sort((a,b)=>Math.abs(a-60)-Math.abs(b-60));
-    for(const n of c)try{
-      const len=Math.min(6,Math.max(.5,3.2-(n-36)*.035)*4),o=new OfflineAudioContext(1,Math.ceil(sr*(len+.05)),sr),x=voice(n,127,0,o.destination,o,.003);
-      x.g.gain.exponentialRampToValueAtTime(Math.max(.0002,x.peak*Math.exp(-len/x.dec*1.6)),len);x.g.gain.linearRampToValueAtTime(0,len+.04);
-      LB[n]=await o.startRendering();
-    }catch(e){return}
-  }
+  const LV=new Map(),LP=new Set(),mute0=location.hash==='#overlay';let lctx=null,lout=null,lped=false;
+  const liveOK=()=>S.live&&!mute0;
   function liveInit(){
     if(!liveOK()){hush();if(lctx&&lctx.state==='running')lctx.suspend().catch(()=>{});return false}
     if(!lctx){
       try{lctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:.006})}catch(e){return false}
       lout=lctx.createGain();lout.gain.value=volG('pvol')/4;const w=lctx.createWaveShaper(),cv=new Float32Array(4097);
       for(let i=0;i<4097;i++){const x=(i/2048-1)*4,a=Math.abs(x);cv[i]=Math.sign(x)*(a<.6?a:.6+.38*Math.tanh((a-.6)/.38))}
-      w.curve=cv;lout.connect(w).connect(lctx.destination);liveBuild();
+      w.curve=cv;lout.connect(w).connect(lctx.destination);buildBank();
     }
     if(lctx.state!=='running'){lctx.resume().catch(()=>{});return false}
     return true;
   }
   function liveOn(n,v){
     if(!liveInit())return;liveOff(n,true);
-    const now=lctx.currentTime,k=22+3*Math.round((n-22)/3),b=LB[k];let x;
-    if(b){const o=lctx.createBufferSource(),g=lctx.createGain();o.buffer=b;o.playbackRate.value=2**((n-k)/12);g.gain.value=(.05+.13*(v/127))/PK;o.connect(g).connect(lout);o.start();x={g,os:[o],lv:g.gain.value}}
-    else{x=voice(n,v,now,lout,lctx,.0015);const T=x.dec*4;x.g.gain.exponentialRampToValueAtTime(.0002,now+T);for(const o of x.os)o.stop(now+T+.05)}
+    const x=voice(n,v,lctx.currentTime,lout,lctx);x.os[0].onended=()=>{x.pan.disconnect();if(LV.get(n)===x)LV.delete(n)};
     LV.set(n,x);
   }
   function liveOff(n,now){
     if(lped&&!now){if(LV.has(n))LP.add(n);return}
     LP.delete(n);const x=LV.get(n);if(!x)return;LV.delete(n);const a=lctx.currentTime;
     /* fade from the level it has right now. A ramp would start at the previous event (the key press) and jump: a click */
-    const f=now?.012:.045;try{if(x.lv)x.g.gain.setValueAtTime(x.lv,a);else x.g.gain.cancelAndHoldAtTime(a);x.g.gain.setTargetAtTime(0,a,f);for(const o of x.os)o.stop(a+f*9)}catch(e){}
+    const f=now?.012:damp(n);try{if(x.lv)x.g.gain.setValueAtTime(x.lv,a);else x.g.gain.cancelAndHoldAtTime(a);x.g.gain.setTargetAtTime(0,a,f);for(const o of x.os)o.stop(a+f*9)}catch(e){}
   }
   function livePedal(on){lped=on;if(!on)for(const n of[...LP])liveOff(n)}
   function hush(){lped=false;for(const n of[...LV.keys()])liveOff(n,true);LP.clear()}
@@ -2457,6 +2490,7 @@ const REC=(()=>{
     if(!take||rs||pb||pbBusy)return;
     pbBusy=true;
     try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){ctx=null}
+    if(ctx)await Promise.race([buildBank(),new Promise(r=>setTimeout(r,3000))]);
     pbBusy=false;
     if(!ctx){toast(t('noAudio'));return}
     if(!take||$('#score').hidden)return;
@@ -2892,7 +2926,7 @@ const REC=(()=>{
   const clefs=()=>[['',t('clG')],['T',t('clT')],['B',t('clB')]];
   function closeDlg(){$('#recDlg').hidden=true}
   let lastC=null;
-  function openScore(){if(!take)return;lastC=null;ensureEv(take);syncNt();stopPlay();$('#scPdf').hidden=!(DESK&&DESK.savePdf);closeDlg();$('#score').hidden=false;document.body.classList.add('scoring');seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render();syncTools()}
+  function openScore(){if(!take)return;buildBank();lastC=null;ensureEv(take);syncNt();stopPlay();$('#scPdf').hidden=!(DESK&&DESK.savePdf);closeDlg();$('#score').hidden=false;document.body.classList.add('scoring');seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render();syncTools()}
   function closeScore(){stopPlay();closeEdit();closeMenu();closePop();closeSet();$('#score').hidden=true;document.body.classList.remove('scoring');sel=null}
   function setR(k,v){S.rec={...S.rec,[k]:v};save();openDlg()}
   function wire(){
@@ -3014,7 +3048,7 @@ const REC=(()=>{
       else if(ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();op('del')}
     });
   }
-  function syncLive(){$('#liveB').setAttribute('aria-pressed',!!S.live);$('#liveW').hidden=!isPro();$('#liveVol').hidden=!S.live;$('#liveVol').value=R().pvol??80}
+  function syncLive(){$('#liveB').setAttribute('aria-pressed',!!S.live);$('#liveW').hidden=mute0;$('#liveVol').hidden=!S.live;$('#liveVol').value=R().pvol??80}
   wire();wireImp();wirePop();
   return{
     midi(c,d1,d2,ts){
@@ -3028,7 +3062,7 @@ const REC=(()=>{
     key(n,on){on?liveOn(n,80):liveOff(n,true);const ts=performance.now();if(rs){on?noteOn(n,80,ts):noteOff(n,ts)}},
     active:()=>!!rs,
     lang(){liveInit();syncLive();if(!$('#score').hidden){seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render()}if(!$('#recDlg').hidden)openDlg();if(!$('#impDlg').hidden)drawImp()},
-    _test:{GL,GL2,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
+    _test:{GL,GL2,voice,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
   };
 })();
 if(window.__PCL_TEST)window.__rec=REC._test;
