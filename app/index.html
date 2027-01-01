@@ -381,7 +381,7 @@ svg.sys .hit{fill:transparent;stroke:none;cursor:pointer}
 .cbar{display:flex;position:relative;box-sizing:border-box;height:calc(86*var(--u));border-right:1px solid #aaa;align-items:flex-end;padding:0 calc(6*var(--u)) calc(6*var(--u))}.cbar.f{border-left:1px solid #aaa}.cbar.z{border-right:3px double #141414}.cbar.on{background:#f8ebe2}
 .cbn{position:absolute;top:calc(2*var(--u));left:calc(6*var(--u));font:400 9px Inter;font-size:calc(12*var(--u));color:#999}
 .cslot{flex:1 1 0;min-width:0;font:300 21px/1.1 Jost,var(--jp);font-size:calc(30*var(--u));cursor:pointer;padding:calc(5*var(--u)) calc(6*var(--u));border-radius:6px;min-height:calc(43*var(--u));box-sizing:border-box;color:#141414;white-space:nowrap;overflow:visible;position:relative}
-.cslot:hover{background:#f4efe9}.cslot.sel{color:#cf6a32}
+.cslot>span{position:relative;z-index:1}.cslot:hover{background:#f4efe9}.cslot.sel{color:#cf6a32}
 .chedit{position:fixed;z-index:80;width:160px;font:400 16px Jost,var(--jp);padding:6px 10px;border:1px solid var(--acc);border-radius:8px;background:var(--bg);color:var(--ink);outline:none;box-shadow:0 6px 20px rgba(0,0,0,.15)}
 @media print{
   @page{size:A4;margin:0}
@@ -1794,7 +1794,7 @@ const REC=(()=>{
       for(const it of B.its[st].flat().sort((p,q)=>p.t-q.t||(p.rk||0)-(q.rk||0))){if(it.rest)continue;
         it.acc=it.pos.map(p=>{const L=LETS[((p.d%7)+7)%7],cur=state.has(p.d)?state.get(p.d):(sigAcc[L]||0);state.set(p.d,p.acc);return it.cont||p.acc===cur?null:p.acc})}
       placeBar(B,st,st?YB:YT,dT(st));
-    }for(const f of B.rq)f()}
+    }for(const late of[false,true])for(const f of B.rq)f(late)}
     const sp=d=>16+20*Math.sqrt(d/48);
     for(const B of bars){
       const cs=[...B.cols.values()].sort((a,b)=>a.t-b.t),be=B.s+B.m.bar;
@@ -1996,7 +1996,8 @@ const REC=(()=>{
       for(const l of B.its[st])for(const G of l.groups)if(G.its[0].t<tt&&G.its[G.its.length-1].t>tt)O.push([-20,G.y-8,40,G.y+8]);
       c.pre=Math.max(c.pre,-lo);c.R=Math.max(c.R,hi);c.O=(c.O||[]).concat(O);
       /* rests go last, when the notes of both staves are in place */
-      B.rq.push(()=>{const rs=its.filter(it=>it.rest&&!it.full),same=rs.length===its.length&&rs.every(r=>r.type===rs[0].type&&r.dot===rs[0].dot),done=[];
+      B.rq.push(late=>{const rs=its.filter(it=>it.rest&&!it.full),same=rs.length===its.length&&rs.every(r=>r.type===rs[0].type&&r.dot===rs[0].dot),done=[];
+      if((rs.some(r=>r.mv)&&!same)!==late)return;   // rests that stand in the middle of their staff first, then those that look for a free place
       for(const it of rs){
         if(done.some(r=>r.type===it.type&&r.dot===it.dot)){it.dup=true;continue}
         const[,y0,ex]=restG(it),dir=it.mv&&!same?(it.fu?-1:1):0;it.rb=ex;
