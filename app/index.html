@@ -2496,9 +2496,10 @@ const REC=(()=>{
   function voicing(name){const c=chordTones(name);if(!c)return[];const r=c.r<5?60+c.r:48+c.r,b=c.b<4?48+c.b:36+c.b;return[b,...c.iv.map(i=>r+i)].filter((n,i,a)=>a.indexOf(n)===i)}
   /* struck at every change and at every bar line */
   function chordEv(){
-    const M=BM(),end=M.end,o=[];
-    take.ch.forEach((c,ci)=>{const e=Math.min(end,c.till??end,take.ch[ci+1]?take.ch[ci+1].t:end),p=voicing(c.full).map((n,i)=>({n,v:i?58:78}));
-      for(let a=c.t;a<e;){const b=M.at(a),z=Math.min(e,M.s[b]+M.m[b].bar);if(p.length)o.push({a,d:z-a,p,ci});a=z}});
+    /* struck once, where the name is written in the score, and held until the next name: bars without a name are not struck again */
+    const end=BM().end,o=[];
+    take.ch.forEach((c,ci)=>{if(hidCh(ci))return;let j=ci+1;while(j<take.ch.length&&hidCh(j))j++;
+      const e=Math.min(end,take.ch[j-1].till??end,take.ch[j]?take.ch[j].t:end),p=voicing(c.full).map((n,i)=>({n,v:i?58:78}));if(p.length&&e>c.t)o.push({a:c.t,d:e-c.t,p,ci})});
     return o;
   }
   async function play(from){
@@ -2512,7 +2513,7 @@ const REC=(()=>{
     const M=BM(),tk=60/take.bpm/M.m[0].beat/pSpeed(),end=M.end;   // a tick keeps its length when the meter changes
     if(from===undefined)from=sel&&sel.ei!==undefined&&take.ev[sel.ei]?take.ev[sel.ei].a:sel&&sel.rest?sel.t:sel&&barOf(sel)!==null?(sel.ct??M.s[barOf(sel)]):0;
     const out=ctx.createGain(),cmp=ctx.createDynamicsCompressor();const po=ctx.createGain(),co=ctx.createGain();po.gain.value=pOn()?volG('pvol'):0;co.gain.value=volG('cvol');po.connect(out);co.connect(out);out.connect(cmp).connect(ctx.destination);
-    const t0=ctx.currentTime+.12,ev=(R().pch?[...perf(),...chordEv().map(x=>({...x,p:x.p.map(y=>({n:y.n,v:Math.round(y.v*.8)}))}))]:perf()).filter(x=>x.a+x.d>from).sort((a,b)=>a.a-b.a),wr=take.ev.map((x,ei)=>({...x,ei}));
+    const t0=ctx.currentTime+.12,ev=(R().pch?[...perf(),...chordEv().filter(x=>x.a>=from-.01).map(x=>({...x,p:x.p.map(y=>({n:y.n,v:Math.round(y.v*.8)}))}))]:perf()).filter(x=>x.a+x.d>from).sort((a,b)=>a.a-b.a),wr=take.ev.map((x,ei)=>({...x,ei}));
     let i=0,cb=M.at(from),ck=0;const at=x=>t0+(x-from)*tk;
     const ct=()=>cb<take.bars?M.s[cb]+M.m[cb].clicks[ck].s:1e12,step=()=>{if(++ck>=M.m[cb].clicks.length){ck=0;cb++}};
     while(ct()<from)step();
@@ -3077,7 +3078,7 @@ const REC=(()=>{
     key(n,on){on?liveOn(n,80):liveOff(n);const ts=performance.now();if(rs){on?noteOn(n,80,ts):noteOff(n,ts)}},
     active:()=>!!rs,
     lang(){liveInit();syncLive();if(!$('#score').hidden){seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render()}if(!$('#recDlg').hidden)openDlg();if(!$('#impDlg').hidden)drawImp()},
-    _test:{GL,GL2,voice,release,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
+    _test:{chordEv,GL,GL2,voice,release,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
   };
 })();
 if(window.__PCL_TEST)window.__rec=REC._test;
