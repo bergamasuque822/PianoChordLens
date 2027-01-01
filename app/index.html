@@ -2394,11 +2394,16 @@ const REC=(()=>{
     g.connect(out);s.start(t0);
     return{g,os:[s],lv:b?lv:0};
   }
-  /* the damper falls back on the string: slower in the bass; the top keys have none */
-  const damp=n=>n>88?.3:n<45?.085:.055;
+  /* the damper falls back on the string: the sound sinks quickly to a faint rest that dies away, never straight to silence. Slower in the bass;
+     the top keys have no dampers. Starts at `at`, which must not lie in the past (the level would jump: a click) */
+  function release(x,n,at){
+    const g=x.g.gain,top=n>88,a=top?.35:n<45?.13:n<60?.1:.08,b=n<45?.3:.22;
+    if(x.lv)g.setValueAtTime(x.lv,at);else g.cancelAndHoldAtTime(at);
+    if(top)g.setTargetAtTime(0,at,a);else{g.setTargetAtTime((x.lv||.1)*.09,at,a);g.setTargetAtTime(0,at+a*2.6,b)}
+    for(const o of x.os)o.stop(at+(top?a*9:a*2.6+b*7));
+  }
   function tone(n,v,t0,dur,out){
-    const x=voice(n,v,t0,out,ctx),end=t0+Math.max(.08,dur),d=damp(n);
-    if(x.lv)x.g.gain.setValueAtTime(x.lv,end);else x.g.gain.cancelAndHoldAtTime(end);x.g.gain.setTargetAtTime(0,end,d);x.os[0].stop(end+d*8);
+    release(voice(n,v,t0,out,ctx),n,t0+Math.max(.08,dur));
   }
   /* ---------- live sound: what is played right now, same tone as playback (S.live, off by default) ----------
      Made for the shortest delay: its own audio context with a small buffer (not the very smallest: that crackles on busy machines), every note decoded
@@ -2424,9 +2429,8 @@ const REC=(()=>{
   }
   function liveOff(n,now){
     if(lped&&!now){if(LV.has(n))LP.add(n);return}
-    LP.delete(n);const x=LV.get(n);if(!x)return;LV.delete(n);const a=lctx.currentTime;
-    /* fade from the level it has right now. A ramp would start at the previous event (the key press) and jump: a click */
-    const f=now?.012:damp(n);try{if(x.lv)x.g.gain.setValueAtTime(x.lv,a);else x.g.gain.cancelAndHoldAtTime(a);x.g.gain.setTargetAtTime(0,a,f);for(const o of x.os)o.stop(a+f*9)}catch(e){}
+    LP.delete(n);const x=LV.get(n);if(!x)return;LV.delete(n);const a=lctx.currentTime+.015;   // a little ahead: see release
+    try{if(now){if(x.lv)x.g.gain.setValueAtTime(x.lv,a);else x.g.gain.cancelAndHoldAtTime(a);x.g.gain.setTargetAtTime(0,a,.03);for(const o of x.os)o.stop(a+.3)}else release(x,n,a)}catch(e){}
   }
   function livePedal(on){lped=on;if(!on)for(const n of[...LP])liveOff(n)}
   function hush(){lped=false;for(const n of[...LV.keys()])liveOff(n,true);LP.clear()}
@@ -3070,10 +3074,10 @@ const REC=(()=>{
     hush,
     /* the MIDI side went silent (unplugged, input changed): end every held note */
     release(){hush();if(rs){rs.pedal=false;rs.ped.clear();for(const n of[...rs.open.keys()])noteOff(n,performance.now())}},
-    key(n,on){on?liveOn(n,80):liveOff(n,true);const ts=performance.now();if(rs){on?noteOn(n,80,ts):noteOff(n,ts)}},
+    key(n,on){on?liveOn(n,80):liveOff(n);const ts=performance.now();if(rs){on?noteOn(n,80,ts):noteOff(n,ts)}},
     active:()=>!!rs,
     lang(){liveInit();syncLive();if(!$('#score').hidden){seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render()}if(!$('#recDlg').hidden)openDlg();if(!$('#impDlg').hidden)drawImp()},
-    _test:{GL,GL2,voice,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
+    _test:{GL,GL2,voice,release,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
   };
 })();
 if(window.__PCL_TEST)window.__rec=REC._test;
