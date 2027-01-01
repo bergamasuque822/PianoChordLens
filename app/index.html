@@ -1437,17 +1437,15 @@ const REC=(()=>{
   function noteOn(n,v,ts){if(!rs)return;if(ts<rs.zero-60000/rs.bpm/4)rs.early++;rs.ped.delete(n);const o=rs.open.get(n);if(o)o.off=ts-rs.zero;const e={n,v,on:ts-rs.zero,off:null};rs.ev.push(e);rs.open.set(n,e)}
   function noteOff(n,ts){if(!rs)return;if(rs.pedal&&S.sustain&&rs.open.has(n)){rs.ped.add(n);return}const e=rs.open.get(n);if(e){e.off=ts-rs.zero;rs.open.delete(n)}}
   function pedalTo(on,ts){if(!rs)return;rs.pedal=on;if(!on){const p=[...rs.ped];rs.ped.clear();for(const n of p)noteOff(n,ts)}}
-  const LATE=30;
+  const LATE=30;   // ms. People tend to play a little ahead of the click, so recorded notes are read this much later
   function stop(){
     if(!rs)return;
     const now=performance.now();for(const e of rs.open.values())e.off=now-rs.zero;
     clearInterval(rs.timer);cancelAnimationFrame(raf);if(rs.out)try{rs.out.disconnect()}catch(e){}
-    /* people tend to play slightly ahead of the click: read everything a touch later (30 ms, less when the finest note is short) */
-    const late=Math.min(LATE,rs.tk*1000*gridOf(rs.c.grid,rs.m)*.2);for(const e of rs.ev){e.on+=late;if(e.off!=null)e.off+=late}
     const r=rs;rs=null;$('#cntIn').hidden=true;document.body.classList.remove('recording','overdub');$('#recBar').hidden=true;
     $('#clrK').click();
     if(r.over){addOver(r);return}
-    const tk=quantize(r.ev,r.c);
+    const tk=quantize(r.ev,r.c,{late:LATE});
     if(!tk.ev.length){toast(t(r.early?'recEarly':'recNone'));return}
     if(r.early)toast(t('recEarly'));
     tk.id=Date.now();take=tk;undo=[];sel=null;store();openScore();
@@ -1461,8 +1459,9 @@ const REC=(()=>{
     /* a note begun before the last bar line does not make the piece longer */
     for(const e of r.ev){const a=r.from+e.on/tkMs;if(a<M0.end-6&&r.from+e.off/tkMs>M0.end)e.off=(M0.end-r.from)*tkMs}
     /* beats that already have a rhythm keep it: triplets stay triplets, others do not become triplets */
-    const tr=new Set(take.tr),busy=new Set();for(const x of take.ev)for(const y of[x.a,x.a+x.d]){const i=Math.min(M.n-1,M.at(y)),u=M.m[i].beat,o=(y-M.s[i])%u;if(o)busy.add(y-o)}
-    const q=quantize(r.ev,{...r.c,bpm:r.bpm,ts:take.ts,gr:take.gr,split:60},{M,from:r.from,msT:tkMs,trip:tr,tu:take.tu||(tr.size?16:0),noTrip:b=>busy.has(b)});
+    const busy=new Set();for(const x of take.ev)for(const y of[x.a,x.a+x.d]){const i=Math.min(M.n-1,M.at(y)),u=M.m[i].beat,o=(y-M.s[i])%u;if(o)busy.add(y-o)}
+    const tr=new Set(take.tr.filter(b=>busy.has(b)));
+    const q=quantize(r.ev,{...r.c,bpm:r.bpm,ts:take.ts,gr:take.gr,split:60},{M,from:r.from,msT:tkMs,late:LATE,trip:tr,tu:take.tu||(tr.size?16:0),noTrip:b=>busy.has(b)});
     if(!q.ev.length){toast(t(r.early?'recEarly':'recNone'));render();syncTools();return}
     snapshot();if(r.early)toast(t('recEarly'));
     const add=take.cl?restaff(q.ev,take.cl,M):q.ev;
@@ -1522,12 +1521,14 @@ const REC=(()=>{
     /* with a meter map (recording onto a score): meter, beat start and bar end at any tick */
     const mA=x=>Q?Q.m[Math.min(Q.n-1,Q.at(Math.max(0,x)))]:m,bst=x=>{if(!Q)return Math.floor(x/m.beat)*m.beat;const i=Math.min(Q.n-1,Q.at(Math.max(0,x))),u=Q.m[i].beat;return Q.s[i]+Math.floor((x-Q.s[i])/u)*u};
     const barEnd=x=>{if(!Q)return Math.ceil(x/m.bar)*m.bar;const i=Math.min(Q.n-1,Q.at(Math.max(0,x-.01)));return Q.s[i]+Q.m[i].bar};
-    let notes=raw.map(e=>({n:e.n+tr,v:e.v||80,a:from+e.on/msT,b:from+(e.off??e.on+msT*g)/msT})).filter(x=>x.a>from-g/2&&x.n>=12&&x.n<=120);
+    let notes=raw.map(e=>({n:e.n+tr,v:e.v||80,a:from+e.on/msT,b:from+(e.off??e.on+msT*g)/msT})).filter(x=>x.a>from-(opt.late?Math.max(g/2,m.beat/4):g/2)&&x.n>=12&&x.n<=120);
     /* constant lead / lag (audio latency, habit): shift by the circular mean of the grid error when it is consistent */
-    if(notes.length>=8){let cs=0,sn=0;for(const x of notes){const w=x.a/g*2*Math.PI;cs+=Math.cos(w);sn+=Math.sin(w)}
-      if(Math.hypot(cs,sn)/notes.length>.6){const o=Math.max(-.35,Math.min(.35,Math.atan2(sn,cs)/2/Math.PI))*g;for(const x of notes){x.a-=o;x.b-=o}}}
+    /* recordings (opt.late, ms): playing ahead of the click is more likely than behind it, so the error is looked for around a small lead */
+    const pre=Math.min((opt.late||0)/msT,g*.2);let ctr=false;
+    if(notes.length>=8){let cs=0,sn=0;for(const x of notes){const w=(x.a+pre)/g*2*Math.PI;cs+=Math.cos(w);sn+=Math.sin(w)}
+      if(Math.hypot(cs,sn)/notes.length>.6){const o=Math.max(-.35,Math.min(.35,Math.atan2(sn,cs)/2/Math.PI))*g-pre;ctr=true;for(const x of notes){x.a-=o;x.b-=o}}}
     /* drop empty bars before the first note */
-    const lead=notes.length&&!opt.bars&&!Q?Math.floor((Math.min(...notes.map(x=>x.a))+g/2)/m.bar)*m.bar:0;
+    const lead=notes.length&&!opt.bars&&!Q?Math.floor((Math.min(...notes.map(x=>x.a))+g/2+pre)/m.bar)*m.bar:0;
     for(const x of notes){if(lead>0){x.a-=lead;x.b-=lead}x.a=Math.max(from,x.a);if(opt.bars){const e=opt.bars*m.bar;x.a=Math.min(x.a,e-g);x.b=Math.min(x.b,e)}x.rb=x.b}
     /* which beats are triplet beats: onsets fit the triplet grid clearly better */
     const trip=new Set(opt.trip||[]);
@@ -1542,7 +1543,9 @@ const REC=(()=>{
     }
     const gA=x=>Q?gridOf(c.grid,mA(x)):g,snap=x=>{const b=bst(x),u=trip.has(b)?tu||16:gA(x),q=b+Math.round((x-b)/u)*u;return Math.max(from,q)};
     const unitAt=x=>trip.has(bst(x))?tu||16:gA(x);
-    for(const x of notes){x.a=snap(x.a);x.b=snap(x.b);if(x.b<=x.a)x.b=x.a+unitAt(x.a)}
+    /* the delay comes last, when triplets are found; less of it when a constant lead is already taken out */
+    const late=x=>Math.min((opt.late||0)/msT,unitAt(x)*(ctr?.12:.2));
+    for(const x of notes){x.a=snap(x.a+late(x.a));x.b=snap(x.b);if(x.b<=x.a)x.b=x.a+unitAt(x.a)}
     const ev=[];
     for(const st of[0,1]){
       const grp=new Map();
@@ -1751,26 +1754,19 @@ const REC=(()=>{
     /* columns per bar */
     const bars=[];for(let b=0;b<take.bars;b++){const m=M.m[b],o=bars[b-1],B={b,m,s:M.s[b],sig:sigOf(keyO(keyOf(b))),cols:new Map(),its:[[],[]]};
       B.tw=Math.max(String(m.n).length,String(m.d).length)>1?14:0;B.kc=!!o&&o.sig!==B.sig;B.nn=B.kc&&!B.sig?Math.abs(o.sig):0;B.os=o?o.sig:0;B.tc=!!o&&(o.m.n!==m.n||o.m.d!==m.d);bars.push(B)}
-    for(const L of LY)L.bars.forEach((ls,b)=>{const B=bars[b];B.its[L.st]=ls;for(const l of ls)for(const it of l){const c=B.cols.get(it.t)||B.cols.set(it.t,{t:it.t,acc:0,dot:0,sec:0,ac:[[],[]],mx:[0,0]}).get(it.t);if(it.dot)c.dot=1}
-      /* heads of two voices that would touch: the lower voice steps to the right (not for a shared note) */
-      if(ls.length>1){const at=new Map();for(const l of ls)for(const it of l)if(!it.rest)(at.get(it.t)||at.set(it.t,[]).get(it.t)).push(it);
-        for(const[tt,a]of at)for(let i=1;i<a.length;i++){let k=0;for(let j=0;j<i;j++){const u=a[j],q=a[i],hd=x=>x.type==='whole'?2:x.type==='half'?1:0,same=hd(u)===hd(q)&&hd(u)<2&&u.pos.length===1&&q.pos.length===1&&u.pos[0].d===q.pos[0].d&&u.pos[0].acc===q.pos[0].acc;
-          if(!same&&Math.min(...u.pos.map(p=>p.d))-Math.max(...q.pos.map(p=>p.d))<2)k=Math.max(k,(u.ok||0)+1)}
-          a[i].ok=k;if(k){a[i].off=k*(NHW+(a[0].type==='whole'?5.5:.6));const c=B.cols.get(tt);c.sec=Math.max(c.sec,k);c.mx[L.st]=Math.max(c.mx[L.st],a[i].off)}}}});
+    for(const L of LY)L.bars.forEach((ls,b)=>{const B=bars[b];B.its[L.st]=ls;for(const l of ls)for(const it of l){const c=B.cols.get(it.t)||B.cols.set(it.t,{t:it.t,pre:0,R:NHW})}});
     /* accidentals per bar (state machine) and per-column widths */
-    for(const B of bars)for(const st of[0,1]){
+    for(const B of bars){B.rq=[];B.tb={};for(const st of[0,1]){
       const sigAcc={},sig=B.sig;for(let i=0;i<Math.abs(sig);i++)sigAcc[(sig>0?'FCGDAEB':'BEADGCF')[i]]=sig>0?1:-1;
       const state=new Map();
-      const cn=new Map();for(const it of B.its[st].flat().sort((p,q)=>p.t-q.t||(p.rk||0)-(q.rk||0))){if(it.rest)continue;
-        it.acc=it.pos.map(p=>{const L=LETS[((p.d%7)+7)%7],cur=state.has(p.d)?state.get(p.d):(sigAcc[L]||0);state.set(p.d,p.acc);return it.cont||p.acc===cur?null:p.acc});
-        const c=B.cols.get(it.t),na=(cn.get(it.t)||0)+it.acc.filter(a=>a!==null).length;cn.set(it.t,na);c.acc=Math.max(c.acc,Math.min(na,3));
-        for(let i=1;i<it.pos.length;i++)if(it.pos[i].d-it.pos[i-1].d<=1)c.sec=Math.max(c.sec,1);
-      }
-    }
+      for(const it of B.its[st].flat().sort((p,q)=>p.t-q.t||(p.rk||0)-(q.rk||0))){if(it.rest)continue;
+        it.acc=it.pos.map(p=>{const L=LETS[((p.d%7)+7)%7],cur=state.has(p.d)?state.get(p.d):(sigAcc[L]||0);state.set(p.d,p.acc);return it.cont||p.acc===cur?null:p.acc})}
+      placeBar(B,st,st?YB:YT,dT(st));
+    }for(const f of B.rq)f()}
     const sp=d=>16+20*Math.sqrt(d/48);
     for(const B of bars){
       const cs=[...B.cols.values()].sort((a,b)=>a.t-b.t),be=B.s+B.m.bar;
-      cs.forEach((c,i)=>{const nt=i+1<cs.length?cs[i+1].t:be;c.pre=c.acc*11;c.w=c.pre+Math.max(sp(nt-c.t),NHW+6)+c.dot*6+c.sec*NHW;c.min=c.pre+NHW+3+c.dot*6+c.sec*NHW});
+      cs.forEach((c,i)=>{const nt=i+1<cs.length?cs[i+1].t:be;c.w=c.pre+Math.max(sp(nt-c.t),NHW+6)+c.R-NHW;c.min=c.pre+c.R+3});
       B.cs=cs;B.nat=12+cs.reduce((s,c)=>s+c.w,0)+4;B.min=12+cs.reduce((s,c)=>s+c.min,0)+4;
       B.lab=take.ch.reduce((s,c,i)=>c.t>=B.s&&c.t<be&&!hidCh(i)?s+secW(c.full)*1.2+7:s,8);
     }
@@ -1810,52 +1806,32 @@ const REC=(()=>{
         if(lastBar){parts.push(ln(endX-6,YT,endX-6,YE,1.2),ln(endX-2,YT,endX-2,YE,4))}else parts.push(ln(endX,YT,endX,YE,1.2));
         for(const st of two?[0,1]:[0])for(const its of B.its[st]){
           const top=st?YB:YT,dTop=dT(st),yOf=d=>top+(dTop-d)*5,mid=top+20;
-          /* stems: direction and base geometry per note item */
           for(const it of its){
-            const c=B.cols.get(it.t);it.x=c.x+(it.off||0);it.cx=c.x;it.col=c;
-            if(it.rest)continue;
-            const ys=it.pos.map(p=>yOf(p.d)),tY=Math.min(...ys),bY=Math.max(...ys);
-            it.ys=ys;it.tY=tY;it.bY=bY;it.up=it.mv?it.fu:(mid-tY)<=(bY-mid);
-            for(const y of ys){if(y<minY+20)minY=y-20;if(y>maxY-20)maxY=y+20}
+            const c=B.cols.get(it.t);it.cx=c.x;it.x=c.x+(it.off||0);
+            if(it.rest){if(!it.full&&!it.dup){minY=Math.min(minY,it.ry+it.rb[0]-4);maxY=Math.max(maxY,it.ry+it.rb[1]+4)}continue}
+            for(const y of it.ys){if(y<minY+20)minY=y-20;if(y>maxY-20)maxY=y+20}
           }
-          /* beams: groups of consecutive short notes within one beat */
-          const groups=[];let g=null;
+          const groups=its.groups;
           for(const it of its){
-            const short=!it.rest&&it.v<48&&it.v!==32&&it.type!=='quarter';
-            const bt=B.m.seg(it.t-B.s);
-            if(short&&g&&g.bt===bt)g.its.push(it);else{if(g&&g.its.length>1)groups.push(g);g=short?{bt,its:[it]}:null}
-          }
-          if(g&&g.its.length>1)groups.push(g);
-          for(const G of groups){
-            const sum=G.its.reduce((s,it)=>s+(mid-it.tY)-(it.bY-mid),0),up=G.its[0].mv?G.its[0].fu:sum<=0;
-            for(const it of G.its){it.up=up;it.beam=G}
-            G.up=up;const mv=G.its[0].mv;G.y=up?Math.min(...G.its.map(it=>it.tY-STEM+3),mv?1e9:mid-12):Math.max(...G.its.map(it=>it.bY+STEM-3),mv?-1e9:mid+12);
-          }
-          for(const it of its){
-            if(it.rest){parts.push(restSVG(it,B,top,st));continue}
+            if(it.rest){if(!it.dup)parts.push(restSVG(it,B,top,st));continue}
             /* noteheads, seconds, accidentals, dots, ledger lines */
-            const ord=it.pos.map((p,i)=>({...p,y:it.ys[i],i})).sort((a,b)=>a.d-b.d);
-            const shift=new Map();
-            if(it.up){for(let i=1;i<ord.length;i++)if(ord[i].d-ord[i-1].d<=1&&!shift.get(ord[i-1].i))shift.set(ord[i].i,NHW)}
-            else{for(let i=ord.length-2;i>=0;i--)if(ord[i+1].d-ord[i].d<=1&&!shift.get(ord[i+1].i))shift.set(ord[i].i,-NHW)}
+            const ord=it.pos.map((p,i)=>({...p,y:it.ys[i],i})),shift=it.sh;
             const nh=it.type==='whole'?'nhW':it.type==='half'?'nhH':'nhB',hw=it.type==='whole'?16.9:NHW;
-            const cols=it.col.ac[st];
-            ord.slice().reverse().forEach(p=>{const a=it.acc[p.i];if(a===null||a===undefined)return;let c=0;while(cols[c]&&cols[c].some(y=>Math.abs(y-p.y)<30))c++;(cols[c]=cols[c]||[]).push(p.y);
-              const minX=Math.min(0,...[...shift.values()]);parts.push(acc1(it.cx+minX-3-c*11-GL.w[accName(a)],p.y,a))});
+            it.acc.forEach((a,i)=>{if(it.ax[i]!==undefined)parts.push(acc1(it.cx+it.ax[i],it.ys[i],a))});
+            for(const y of it.dy)parts.push(gly('dot',it.cx+it.dotx,y));
             for(const p of ord){
               const x=it.x+(shift.get(p.i)||0),ei=it.ei,n=it.pos[p.i].n;
               for(let ly=top-10;ly>=p.y;ly-=10)parts.push(ln(x-4,ly,x+hw+4,ly,1.4));
               for(let ly=top+50;ly<=p.y;ly+=10)parts.push(ln(x-4,ly,x+hw+4,ly,1.4));
               parts.push(gly(nh,x,p.y,(isSel(st,ei,n)?' sel':'')+'" data-p="'+ei));
               parts.push(`<rect class="hit" data-ei="${ei}" data-n="${n}" x="${(x-2).toFixed(1)}" y="${(p.y-6).toFixed(1)}" width="${(hw+4).toFixed(1)}" height="12"/>`);
-              if(it.dot){const dy=((p.y-top)%10+10)%10===0?-5:0;parts.push(gly('dot',it.cx+it.col.mx[st]+hw+4+Math.max(0,...[...shift.values()]),p.y+dy))}
-              geo.set(it,geo.get(it)||{});geo.get(it)[n]={x,y:p.y,si};
+              geo.set(it,geo.get(it)||{});geo.get(it)[n]={x,y:p.y,si,w:hw};
             }
             if(it.type!=='whole'){
               const sx=it.up?it.x+NHW-.6:it.x+.6;
-              let ey=it.beam?it.beam.y:it.up?Math.min(it.tY-STEM,it.mv?1e9:mid):Math.max(it.bY+STEM,it.mv?-1e9:mid);
+              const ey=it.ey;
               const sy=it.up?it.bY-1.7:it.tY+1.7;
-              parts.push(ln(sx,sy,sx,ey,1.2));it.sx=sx;it.ey=ey;
+              parts.push(ln(sx,sy,sx,ey,1.2));it.sx=sx;
               if(!it.beam&&it.v<48&&it.v!==32){const f=it.type==='16th'?'16':'8';parts.push(gly('f'+f+(it.up?'u':'d'),sx-.6,ey))}
               if(ey<minY+10)minY=ey-10;if(ey>maxY-10)maxY=ey+10;
             }
@@ -1878,8 +1854,8 @@ const REC=(()=>{
             const x1=arr[0].x,x2=arr[arr.length-1].x+NHW,ns=arr.filter(it=>!it.rest);
             const xm=(x1+x2)/2;
             if(arr[0].mv&&!arr[0].fu){   // lower voice: below its notes
-              const y=Math.max(top+48,...ns.map(it=>Math.max(it.bY,it.ey??it.bY)+10));parts.push(ln(x1,y-4,x1,y,1),ln(x1,y,xm-7,y,1),ln(xm+7,y,x2,y,1),ln(x2,y,x2,y-4,1),gly('tup3',xm-5,y+5));if(y+12>maxY)maxY=y+12;continue}
-            const y=Math.min(top-8,...ns.map(it=>Math.min(it.tY,it.up&&it.ey!==undefined?it.ey:it.tY)-10));
+              const k=st+'v'+Math.floor((arr[0].t-B.s)/B.m.beat),y=Math.max(top+48,(B.tb[k]??-1e9)+14,...ns.map(it=>Math.max(it.bY,it.ey??it.bY)+10));B.tb[k]=y;parts.push(ln(x1,y-4,x1,y,1),ln(x1,y,xm-7,y,1),ln(xm+7,y,x2,y,1),ln(x2,y,x2,y-4,1),gly('tup3',xm-5,y+5));if(y+12>maxY)maxY=y+12;continue}
+            const k=st+'^'+Math.floor((arr[0].t-B.s)/B.m.beat),y=Math.min(top-8,(B.tb[k]??1e9)-14,...ns.map(it=>Math.min(it.tY,it.up&&it.ey!==undefined?it.ey:it.tY)-10));B.tb[k]=y;
             parts.push(ln(x1,y+4,x1,y,1),ln(x1,y,xm-7,y,1),ln(xm+7,y,x2,y,1),ln(x2,y,x2,y+4,1),gly('tup3',xm-5,y+5));
             if(y-10<minY)minY=y-10;
           }
@@ -1895,6 +1871,9 @@ const REC=(()=>{
       }
       const cy=Math.min(YT-26,minY-4);let y0=cy-20,y1=maxY;
       /* chord names; dx / dy = moved by hand */
+      const fr=over.filter(o=>!o.c.dx&&!o.c.dy);let lim=-1e9;
+      for(const o of fr){o.w=secW(o.c.full)*1.25+5;o.x=Math.max(o.x,lim);lim=o.x+o.w}
+      lim=W+16;for(const o of fr.reverse()){if(o.x+o.w>lim)o.x=lim-o.w;lim=o.x}
       for(const o of over){const x=o.x+(o.c.dx||0),y=cy+(o.c.dy||0);y0=Math.min(y0,y-20);y1=Math.max(y1,y+10);
         parts.push(`<text class="cs${sel&&sel.ch===o.ci?' sel':''}" data-ci="${o.ci}" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(o.c.full)}</text>`)}
       /* section notes above the chord names; a long one pushes the next up a row */
@@ -1913,8 +1892,8 @@ const REC=(()=>{
       const g1=geo.get(it),g2=geo.get(nx);if(!g1||!g2)return;
       for(const n in g1){const a=g1[n],b=g2[n];if(!b)continue;
         const dn=it.mv?(it.fu?-1:1):it.up?1:-1,oy=dn*6;
-        if(a.si===b.si)out[a.si].parts.push(tie(a.x+NHW+1,b.x-1,a.y+oy,dn));
-        else{out[a.si].parts.push(tie(a.x+NHW+1,W+6,a.y+oy,dn));out[b.si].parts.push(tie(sysH[b.si]-14,b.x-1,b.y+oy,dn))}
+        if(a.si===b.si)out[a.si].parts.push(tie(a.x+a.w+1,b.x-1,a.y+oy,dn));
+        else{out[a.si].parts.push(tie(a.x+a.w+1,W+6,a.y+oy,dn));out[b.si].parts.push(tie(sysH[b.si]-14,b.x-1,b.y+oy,dn))}
       }
     });
     paper.innerHTML=`<h1 class="sct${take.title?'':' un'}">${esc(take.title||t('untitled'))}</h1><div class="scm">${esc($('#scMeta').textContent+(keyObj()?'   '+keyLabel(take.key):''))}</div>`+
@@ -1929,13 +1908,80 @@ const REC=(()=>{
   const tie=(x1,x2,y,dn)=>{const h=Math.min(10,4+(x2-x1)*.08)*dn,xm=(x1+x2)/2;return`<path class="ti" d="M${x1.toFixed(1)} ${y.toFixed(1)}Q${xm.toFixed(1)} ${(y+h*1.4).toFixed(1)} ${x2.toFixed(1)} ${y.toFixed(1)}Q${xm.toFixed(1)} ${(y+h*1.4+dn*1.6).toFixed(1)} ${x1.toFixed(1)} ${y.toFixed(1)}Z"/>`};
   const acc1=(x,y,a)=>gly(accName(a),x,y);
   function tsig(s,x,y){let o='',w=0;for(const ch of s)w+=18;let cx=x+(26-w)/2;for(const ch of s){o+=gly('ts'+ch,cx,y);cx+=18}return o}
+  /* rest glyph, base line below the top of the staff, extent around that line */
+  const restG=it=>it.type==='whole'?['rW',10,[0,6]]:it.type==='half'?['rH',20,[-6,0]]:it.type==='eighth'?['r8',20,[-8,11]]:it.type==='16th'?['r16',20,[-8,21]]:['rQ',20,[-16,16]];
+  /* extent of accidentals around their note: above, below */
+  const ACY={'2':[6,6],'1':[14,14],'0':[14,14],'-1':[18,8],'-2':[18,8]};
+  /* Everything that stands at one moment on one staff, for one or several voices. x is relative to the column: c.pre = room on the left,
+     c.R = on the right. Sets per note it.off (the voice steps aside), it.sh (seconds), it.ax (accidentals), it.dotx / it.dy (dots),
+     stems and beams; per rest it.ry, it.dup (the same rest in another voice is drawn once) */
+  function placeBar(B,st,top,dTop){
+    const mid=top+20,yOf=d=>top+(dTop-d)*5,all=new Map();
+    for(const its of B.its[st]){
+      for(const it of its){
+        (all.get(it.t)||all.set(it.t,[]).get(it.t)).push(it);if(it.rest)continue;
+        it.ys=it.pos.map(p=>yOf(p.d));it.tY=Math.min(...it.ys);it.bY=Math.max(...it.ys);it.up=it.mv?it.fu:(mid-it.tY)<=(it.bY-mid);
+      }
+      /* beams: groups of consecutive short notes within one beat */
+      const groups=its.groups=[];let g=null;
+      for(const it of its){
+        const short=!it.rest&&it.v<48&&it.v!==32&&it.type!=='quarter',bt=B.m.seg(it.t-B.s);
+        if(short&&g&&g.bt===bt)g.its.push(it);else{if(g&&g.its.length>1)groups.push(g);g=short?{bt,its:[it]}:null}
+      }
+      if(g&&g.its.length>1)groups.push(g);
+      for(const G of groups){
+        const sum=G.its.reduce((s,it)=>s+(mid-it.tY)-(it.bY-mid),0),mv=G.its[0].mv,up=mv?G.its[0].fu:sum<=0;
+        for(const it of G.its){it.up=up;it.beam=G}
+        G.up=up;G.y=up?Math.min(...G.its.map(it=>it.tY-STEM+3),mv?1e9:mid-12):Math.max(...G.its.map(it=>it.bY+STEM-3),mv?-1e9:mid+12);
+      }
+      for(const it of its)if(!it.rest)it.ey=it.beam?it.beam.y:it.up?Math.min(it.tY-STEM,it.mv?1e9:mid):Math.max(it.bY+STEM,it.mv?-1e9:mid);
+    }
+    for(const[tt,its]of all){
+      const c=B.cols.get(tt),H=[],O=[];   // heads; what rests must not touch: [x1,y1,x2,y2]
+      const hk=it=>it.type==='whole'?2:it.type==='half'?1:0;
+      for(const it of its){if(it.rest)continue;
+        const w=it.type==='whole'?16.9:NHW,sw=it.type==='whole'?16:NHW,ord=it.pos.map((p,i)=>({d:p.d,acc:p.acc,y:it.ys[i],i})).sort((a,b)=>a.d-b.d),sh=it.sh=new Map();
+        if(it.up){for(let i=1;i<ord.length;i++)if(ord[i].d-ord[i-1].d<=1&&!sh.get(ord[i-1].i))sh.set(ord[i].i,sw)}
+        else for(let i=ord.length-2;i>=0;i--)if(ord[i+1].d-ord[i].d<=1&&!sh.get(ord[i+1].i))sh.set(ord[i].i,-sw);
+        const hs=ord.map(o=>({x:sh.get(o.i)||0,y:o.y,w,a:o.acc,k:hk(it)+(it.dot?4:0)}));
+        /* heads of another voice in the way: step to the right. Two voices on the same note share one head */
+        const mixed=H.length&&it.tY<Math.max(...H.map(q=>q.y))&&it.bY>Math.min(...H.map(q=>q.y));   // heads between those of the other voice
+        const ok=o=>hs.every(h=>H.every(q=>(!mixed&&Math.abs(q.y-h.y)>=9.5)||h.x+o>=q.x+q.w||h.x+o+h.w<=q.x||(!mixed&&q.y===h.y&&Math.abs(q.x-h.x-o)<.1&&q.a===h.a&&q.k===h.k&&hk(it)<2)));
+        it.off=[0,...H.flatMap(q=>hs.map(h=>q.x+q.w+.6-h.x))].filter(o=>o>=0).sort((a,b)=>a-b).find(ok);
+        for(const h of hs){h.x+=it.off;H.push(h);O.push([h.x,h.y-5,h.x+h.w,h.y+5])}
+        if(hk(it)<2){const x=it.off+(it.up?NHW-.6:.6);O.push([x-1,Math.min(it.tY,it.ey),x+1,Math.max(it.bY,it.ey)]);if(!it.beam&&it.v<48&&it.v!==32)O.push([x,it.up?it.ey:it.ey-28,x+10,it.up?it.ey+28:it.ey])}
+      }
+      const L=Math.min(0,...H.map(h=>h.x)),Rt=Math.max(NHW,...H.map(h=>h.x+h.w)),A=[];let lo=L,hi=Rt;
+      const ac=its.flatMap(it=>it.rest?[]:it.acc.map((a,i)=>({it,a,i,y:it.ys[i]}))).filter(q=>q.a!==null).sort((p,q)=>p.y-q.y);
+      for(const q of ac){const w=GL.w[accName(q.a)],[u,d]=ACY[q.a];let x=L-3-w;
+        for(let z;z=A.find(r=>x<r[2]&&x+w>r[0]&&q.y-u<r[3]&&q.y+d>r[1]);)x=z[0]-1.5-w;
+        A.push([x,q.y-u+1,x+w,q.y+d-1]);(q.it.ax=q.it.ax||[])[q.i]=x;lo=Math.min(lo,x)}
+      const used=new Set();
+      for(const it of its){if(it.rest)continue;it.ax=it.ax||[];it.dotx=Rt+4;it.dy=[];
+        if(it.dot){hi=Math.max(hi,Rt+8);for(const y of it.ys.slice().sort((a,b)=>a-b)){const on=Math.round(y-top)%10===0,z=(on?[y-5,y+5]:[y]).find(v=>!used.has(v));if(z!==undefined){used.add(z);it.dy.push(z)}}}}
+      for(const a of A)O.push(a);for(const y of used)O.push([Rt+4,y-2,Rt+8,y+2]);
+      /* beams of the other voices that pass over this moment */
+      for(const l of B.its[st])for(const G of l.groups)if(G.its[0].t<tt&&G.its[G.its.length-1].t>tt)O.push([-20,G.y-8,40,G.y+8]);
+      c.pre=Math.max(c.pre,-lo);c.R=Math.max(c.R,hi);c.O=(c.O||[]).concat(O);
+      /* rests go last, when the notes of both staves are in place */
+      B.rq.push(()=>{const rs=its.filter(it=>it.rest&&!it.full),same=rs.length===its.length&&rs.every(r=>r.type===rs[0].type&&r.dot===rs[0].dot),done=[];
+      for(const it of rs){
+        if(done.some(r=>r.type===it.type&&r.dot===it.dot)){it.dup=true;continue}
+        const[,y0,ex]=restG(it),dir=it.mv&&!same?(it.fu?-1:1):0;it.rb=ex;
+        /* the nearest free place, first on the side of its voice */
+        const free=y=>!c.O.some(o=>o[0]<(it.dot?18:13)&&o[2]>-1&&y+ex[0]<o[3]&&y+ex[1]>o[1]);let y=top+y0+dir*20;
+        if(dir)for(let k=0;k<24;k++){const z=top+y0+dir*(20+(k&1?-1:1)*Math.ceil(k/2)*10);if(free(z)){y=z;break}if(k===23)it.dup=true}   // no room at all: left out
+        if(it.dup)continue;
+        it.ry=y;done.push(it);c.O.push([0,y+ex[0],it.dot?18:13,y+ex[1]]);if(it.dot)c.R=Math.max(c.R,18);
+      }});
+    }
+  }
   function restSVG(it,B,top,st){
-    const sl=sel&&sel.rest&&sel.st===st&&(sel.vo||0)===it.vo&&sel.t===it.t?' sel':'';if(it.mv)top+=it.fu?-20:20+10*(it.rk-1);
-    let x=it.x,y=top+20,g='rQ';
-    if(it.full){x=B.x+B.ld+(B.w-B.ld)/2-5.6;g='rW';y=top+10}
-    else if(it.type==='whole'){g='rW';y=top+10}else if(it.type==='half')g='rH';else if(it.type==='eighth')g='r8';else if(it.type==='16th')g='r16';
-    let s=gly(g,x,y,sl);
-    if(it.dot&&!it.full)s+=gly('dot',x+14,top+15);
+    const sl=sel&&sel.rest&&sel.st===st&&(sel.vo||0)===it.vo&&sel.t===it.t?' sel':'';
+    const x=it.full?B.x+B.ld+(B.w-B.ld)/2-5.6:it.x,y=it.full?top+10:it.ry;
+    let s=gly(it.full?'rW':restG(it)[0],x,y,sl);
+    if(it.dot&&!it.full)s+=gly('dot',x+14,y-5);
+    if(!it.full)top=it.ry-(it.type==='whole'?10:20);
     s+=`<rect class="hit" data-rst="${st}" data-rvo="${it.vo}" data-rt="${it.t}" data-rv="${it.v}" x="${(x-3).toFixed(1)}" y="${top+2}" width="18" height="36"/>`;
     return s;
   }
@@ -2753,10 +2799,10 @@ const REC=(()=>{
   }
   const stepAlter=nm=>({step:nm[0],alter:nm.includes('♯')?1:nm.includes('♭')?-1:0});
   function musicXML(){
-    const M=BM(),m=M.m[0],k=keyObj(),sig=sigOf(k),LY=layers();
+    const M=BM(),m=M.m[0],k=keyObj(),sig=sigOf(k),LY=layers(),nv=Math.max(4,LY[0].arr.length,...take.ev.filter(x=>!x.st).map(x=>voOf(x)+1));
     const pitch=(p)=>{const L=LETS[((p.d%7)+7)%7],oct=Math.floor(p.d/7);return`<pitch><step>${L}</step>${p.acc?`<alter>${p.acc}</alter>`:''}<octave>${oct}</octave></pitch>`};
     const noteXML=(it,st,prevTie)=>{
-      const voice=st*4+1+it.vo,stf=LY.length>1?`<staff>${st+1}</staff>`:'';let s='';
+      const voice=(st?nv:0)+1+it.vo,stf=LY.length>1?`<staff>${st+1}</staff>`:'';let s='';
       const tm=it.tup?`<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>`:'';
       if(it.rest)return`<note>${it.full?'<rest measure="yes"/>':'<rest/>'}<duration>${it.v}</duration><voice>${voice}</voice>${it.full?'':`<type>${it.type}</type>${it.dot?'<dot/>':''}`}${tm}${stf}</note>`;
       it.pos.forEach((p,i)=>{
@@ -2982,7 +3028,7 @@ const REC=(()=>{
     key(n,on){on?liveOn(n,80):liveOff(n,true);const ts=performance.now();if(rs){on?noteOn(n,80,ts):noteOff(n,ts)}},
     active:()=>!!rs,
     lang(){liveInit();syncLive();if(!$('#score').hidden){seg($('#scView'),[['notes',t('viewNotes')],['chart',t('viewChart')]],view);render()}if(!$('#recDlg').hidden)openDlg();if(!$('#impDlg').hidden)drawImp()},
-    _test:{CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
+    _test:{GL,GL2,CP,qual,TPL,PRESETS,NTROWS,parseMidi,midiInfo,fromMidi,findChords,readMidi,perf,parseGr,play,stopPlay,posNow,get pb(){return pb},meter,grOpts,items,layers,mergeEv,restaff,setClef,clearBars,start,stop,get rs(){return rs},addPitch,get sel(){return sel},quantize,load(tk){tk.id=tk.id||Date.now();take=openT(tk);undo=[];sel=null;openScore()},chordTones,voicing,respell,changeTs,setKeyAt,BM,liveOn,liveOff,LB,get lctx(){return lctx},chordEv,LV,reBar,takes,get take(){return take},musicXML,midiFile,chartText,render,setView(v){view=v;render();syncTools()}},
   };
 })();
 if(window.__PCL_TEST)window.__rec=REC._test;
